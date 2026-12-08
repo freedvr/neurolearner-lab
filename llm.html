@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an LLM Reads</title>
+<meta name="description" content="Professor Freed’s interactive unit on how large language models work: tokens, embeddings, query, key and value attention, attention heads, next-word prediction and training, compared with the brain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday study unit, same dark lab as the other units
+   IDEA a lab bench where students run each step of a transformer by hand
+   PICTURE the attention wiring: one word sends its query to every earlier word, line width = attention
+   COLOUR lab night #0b0e14; query gold, key sky, value pink; unit accent lime
+   TYPE Bricolage Grotesque + Atkinson Hyperlegible (the site's own)
+   LAYOUT title, then the attention lab full width; numbered stations below, demo beside text, stacked on phones */
+:root{color-scheme:dark;--bg:#0b0e14;--bg-2:#141a27;--panel:#11151e;--raise:#1a2030;--line:#283044;--fg:#eceef4;--muted:#a3abbc;--faint:#949cae;--chalk:#f4d27a;--c:#c6f26b;--q:#ffd166;--k:#7ad7ff;--v:#ff7fb0;--f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:radial-gradient(ellipse 80% 40% at 20% 0%,var(--bg-2) 0%,var(--bg) 70%) no-repeat,var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+p{max-width:68ch}
+.muted{color:var(--muted)}
+.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--c);color:#12170a;border-color:var(--c)}
+.chip{min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#12170a;font-weight:700}
+.q{color:var(--q)}.k{color:var(--k)}.v{color:var(--v)}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:100;background:#ffd166;color:#16130a;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">Skip to the lesson</a>
+
+<style>
+.top{padding-block:22px 8px}
+.home-link{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.home-link:hover{color:var(--fg)}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-top:14px}
+.unitno{font-size:14px;font-weight:700;color:var(--c)}
+h1{font-size:clamp(34px,5.4vw,54px);margin:4px 0 0}
+.lead{color:var(--muted);font-size:17px;margin:0}
+.toc{position:sticky;top:0;z-index:20;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);border-block:1px solid var(--line);margin-top:22px}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px;scrollbar-width:none}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 11px;border-radius:8px;white-space:nowrap}
+.toc a:hover{color:var(--fg);background:var(--panel)}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+</style>
+<header class="top wrap">
+  <a class="home-link" href="index.html">← All units</a>
+  <div class="head">
+    <div>
+      <div class="unitno">Unit 13 · AI and the mind</div>
+      <h1>How a large language model reads</h1>
+    </div>
+    <p class="lead">ChatGPT, Claude and Gemini are LLMs (large language models). Under the hood they do one thing: guess the next word. The trick that makes the guess smart is called <b>attention</b>, built from a <b class="q">query</b>, a <b class="k">key</b> and a <b class="v">value</b>. Run each piece yourself below.</p>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#lab">The attention lab</a><a href="#tokens">1 Tokens</a><a href="#embed">2 Meaning as a map</a><a href="#qkv">3 Query, key, value</a><a href="#heads">4 Many heads</a><a href="#layers">5 Layers</a><a href="#predict">6 Next word</a><a href="#train">7 Learning</a><a href="#brain">8 Brain vs. LLM</a><a href="#quiz">Quiz</a><a href="#words">Word origins</a>
+</div></nav>
+
+<main id="main" tabindex="-1">
+<style>
+.lab{padding-block:28px 40px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.bench{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 16px 10px}
+.fig{position:relative;height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:var(--f-body);font-size:15px}
+.ends{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ends span{color:var(--muted);font-size:14px;margin-right:4px}
+.side h2{font-size:clamp(26px,3vw,34px);margin:0 0 10px}
+.verdict{font-family:var(--f-display);font-weight:800;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:14px 0;padding:14px 16px;border-left:4px solid var(--c);background:var(--raise);border-radius:0 12px 12px 0}
+.hint{font-size:14px;color:var(--faint);margin:6px 2px 0}
+@media(max-width:860px){.labgrid{grid-template-columns:1fr}.fig{height:420px}}
+</style>
+<section class="lab wrap" id="lab" aria-labelledby="labT">
+  <div class="labgrid">
+    <div class="bench">
+      <div class="ends" role="group" aria-label="Choose the last word of the sentence">
+        <span>Last word:</span>
+        <button class="chip end" data-e="tired" aria-pressed="true">tired</button>
+        <button class="chip end" data-e="scared" aria-pressed="false">scared</button>
+        <button class="chip end" data-e="wide" aria-pressed="false">wide</button>
+        <button class="chip end" data-e="busy" aria-pressed="false">busy</button>
+      </div>
+      <div class="fig" id="wireFig"><svg id="wire" role="img" aria-label="Attention lines from the chosen word to every earlier word"></svg></div>
+      <p class="hint">Tap any word on the right to make it the one asking. Lines run only to earlier words, because the model reads left to right.</p>
+    </div>
+    <div class="side">
+      <h2 id="labT">One word asks, the others answer</h2>
+      <p>“The animal didn’t cross the street because it was too <b id="endW">tired</b>.” What was tired? You knew at once. For a computer this is hard: the answer depends on a word at the very end.</p>
+      <p>In a transformer (the design behind every modern LLM), each word sends out a <b class="q">query</b>, roughly “what am I looking for?” Every earlier word shows a <b class="k">key</b>, “here is what I am.” Where query and key match, the asking word takes in that word’s <b class="v">value</b>, its meaning.</p>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <p class="muted">Switch the last word to <i>wide</i> and watch the lines jump to “street.” Then tap “it”: at that point the model can’t yet tell, so it splits its attention.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.station{padding-block:44px;border-top:1px solid var(--line)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:start}
+.station h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 12px}
+.num{font-family:var(--f-display);font-weight:800;color:var(--c);font-size:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.note{font-size:14px;color:var(--faint);margin-top:10px}
+.back{font-size:15px;background:var(--raise);border-radius:12px;padding:12px 14px;margin-top:14px}
+.back b{color:var(--chalk)}
+input[type=text]{width:100%;min-height:46px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0e14}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tok{display:flex;flex-direction:column;align-items:center;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--h) 22%,#11151e);border:1px solid color-mix(in srgb,var(--h) 60%,transparent);font-size:16px}
+.tok small{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.stats{display:flex;gap:24px;margin-top:12px;font-size:15px;color:var(--muted)}
+.stats b{font-family:var(--f-display);font-size:26px;color:var(--fg);display:block;line-height:1}
+@media(max-width:860px){.st{grid-template-columns:1fr}}
+</style>
+<section class="station" id="tokens" aria-labelledby="tokT"><div class="wrap st">
+  <div>
+    <div class="num">Step 1</div>
+    <h2 id="tokT">Chop text into tokens</h2>
+    <p>A model never sees letters or whole words. Text is cut into <b>tokens</b>: common words stay whole, rare ones are cut into familiar pieces. Each piece gets an ID number from a fixed vocabulary of roughly 50,000 to 200,000 tokens.</p>
+    <p>Rule of thumb for English: 100 tokens ≈ 75 words.</p>
+    <div class="back"><b>Why “token”?</b> From linguistics and early computing, where a token is one occurrence of a symbol. The usual cutting method, BPE (byte-pair encoding), began as a 1994 file-compression trick by Philip Gage and was adapted for language in 2016.</div>
+  </div>
+  <div class="card">
+    <label for="tokIn" class="muted">Type anything:</label>
+    <input type="text" id="tokIn" value="Neuroscientists don't understand consciousness yet." autocomplete="off">
+    <div class="toks" id="toks" aria-live="polite"></div>
+    <div class="stats"><div><b id="nW">0</b>words</div><div><b id="nT">0</b>tokens</div></div>
+    <p class="note">A simplified tokenizer for class; real ones learn their pieces from data. A dot (·) marks a token that starts with a space.</p>
+  </div>
+</div></section>
+
+<style>
+.map{height:380px}
+.vec{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:10px}
+.vec div{height:34px;border-radius:4px;display:grid;place-items:center;font-family:var(--f-mono);font-size:12px;color:#0b0e14}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<section class="station" id="embed" aria-labelledby="embT"><div class="wrap st">
+  <div>
+    <div class="num">Step 2</div>
+    <h2 id="embT">Turn each token into a place on a map of meaning</h2>
+    <p>Each token ID is swapped for an <b>embedding</b>: a long list of numbers (768 in small models, 12,288 in GPT-3). Think of it as coordinates. Words used in similar ways end up near each other: cat beside dog, sad beside afraid.</p>
+    <p>Directions on the map mean something too. The step from <i>man</i> to <i>woman</i> is about the same as from <i>king</i> to <i>queen</i>. Tomas Mikolov’s team at Google showed this with word2vec in 2013.</p>
+    <div class="back"><b>Brain link:</b> this is a population code. As with a grandmother cell, no single number means “cat”; the pattern across many numbers does, like a pattern of firing across many neurons.</div>
+  </div>
+  <div class="card">
+    <div class="fig map" id="mapFig"><svg id="map" role="img" aria-label="Words placed on a two-dimensional meaning map"></svg></div>
+    <div class="row"><button class="btn" id="analogy">Show king − man + woman</button></div>
+    <p id="mapInfo" class="muted" aria-live="polite" style="margin:12px 0 0">Tap a word to see its numbers and its nearest neighbours.</p>
+    <div class="vec" id="vec"></div>
+    <p class="note">A real embedding has hundreds or thousands of dimensions; this map squashes it to two. Positions are made up for teaching.</p>
+  </div>
+</div></section>
+
+<style>
+.qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:12px 0}
+.lib{padding:12px;border-radius:12px;background:var(--raise)}
+.lib b{display:block;font-family:var(--f-display);font-size:18px}
+.mtab{width:100%;border-collapse:collapse;font-size:15px}
+.mtab th{text-align:left;font-weight:700;color:var(--muted);font-size:13px;padding:6px 6px;border-bottom:1px solid var(--line)}
+.mtab td{padding:6px 6px;border-bottom:1px solid #1d2333;vertical-align:middle}
+.mtab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:var(--q)}
+.cells{display:inline-flex;gap:2px}
+.cells i{width:16px;height:16px;border-radius:3px;display:inline-block}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:12px}
+.ctrl label{font-size:14px;color:var(--muted)}
+select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0b0e14;font-size:16px}
+input[type=range]{accent-color:var(--c);width:180px;height:30px}
+.formula{font-family:var(--f-mono);font-size:14px;background:#0b0e14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.out{margin-top:12px;font-size:15px}
+</style>
+<section class="station" id="qkv" aria-labelledby="qkvT"><div class="wrap st">
+  <div>
+    <div class="num">Step 3</div>
+    <h2 id="qkvT">Inside one attention step: query, key, value</h2>
+    <p>Each token’s embedding is multiplied by three learned tables of numbers (weight matrices), producing three new vectors:</p>
+    <div class="qk">
+      <div class="lib"><b class="q">Query</b>What am I looking for? Like the search you type at a library desk.</div>
+      <div class="lib"><b class="k">Key</b>What do I contain? Like the label on each book’s spine.</div>
+      <div class="lib"><b class="v">Value</b>What do I hand over if picked? Like the book’s contents.</div>
+    </div>
+    <p>The asking word compares its query with every key (a dot product: multiply matching numbers and add them up). High score = good match. <b>Softmax</b> turns the scores into percentages that add to 100%. The word then blends everyone’s values by those percentages and becomes a richer, context-aware version of itself.</p>
+    <div class="back"><b>Why these names?</b> They come from databases and information retrieval: you send a query, it is matched against keys, and you get back the values stored under them. The 2017 Google paper “Attention Is All You Need” (Vaswani and seven co-authors) used the terms, and they stuck. Attention itself was first added to translation networks in 2014 by Bahdanau, Cho and Bengio.</div>
+  </div>
+  <div class="card">
+    <div class="ctrl">
+      <label for="qSel">Word asking</label>
+      <select id="qSel"></select>
+      <label for="temp">Focus <input type="range" id="temp" min="0.2" max="3" step="0.1" value="1"></label>
+      <span id="tempV" class="muted" style="font-size:14px"></span>
+    </div>
+    <div class="formula">score = <span class="q">query</span> · <span class="k">key</span> ÷ √4 → softmax → Σ % × <span class="v">value</span></div>
+    <div class="scroll" style="overflow-x:auto;margin-top:12px">
+      <table class="mtab"><thead><tr><th>Earlier word</th><th><span class="k">Key</span> (4 numbers)</th><th class="n">Score</th><th class="n">Attention</th><th style="width:30%"></th></tr></thead><tbody id="mBody"></tbody></table>
+    </div>
+    <div class="out" id="mOut" aria-live="polite"></div>
+    <p class="note">Each vector here has four made-up dimensions (living thing, place, state, grammar) so you can read them. In a real model the numbers are learned, run to hundreds of dimensions, and rarely have tidy meanings. Dividing by √(number of dimensions) keeps scores from exploding; “Focus” acts like turning that scaling up or down.</p>
+  </div>
+</div></section>
+
+<style>
+.hm{display:grid;gap:2px;font-size:13px;min-width:520px}
+.hm div{display:grid;place-items:center;height:30px;border-radius:3px}
+.hm .rl{background:none;color:var(--muted);justify-content:end;padding-right:4px;place-items:center end}
+.hm .cl{writing-mode:vertical-rl;transform:rotate(180deg);height:70px;place-items:center start;color:var(--muted)}
+.hm .x{background:repeating-linear-gradient(135deg,#141925 0 4px,#0f131c 4px 8px)}
+</style>
+<section class="station" id="heads" aria-labelledby="hT"><div class="wrap st">
+  <div>
+    <div class="num">Step 4</div>
+    <h2 id="hT">Many heads, each hunting for something different</h2>
+    <p>One attention step is called a <b>head</b>. Models run many side by side (GPT-3 runs 96 per layer). Each head has its own query, key and value tables, so each learns to look for something different: the word just before, who “it” refers to, which verb goes with which noun.</p>
+    <p>Each row of the grid is a word asking; each column a word being looked at. Brighter = more attention. The striped triangle is the future: blocked, because the model writes left to right and can’t peek ahead. That block is called the <b>causal mask</b>.</p>
+    <div class="back"><b>Brain link:</b> researchers found real heads like these by probing trained models, much as neuroscientists record from one neuron to learn what it responds to. The “previous word” and “park on the first word” patterns are genuine findings; the grids here are simplified drawings of them.</div>
+  </div>
+  <div class="card">
+    <div class="ends" role="group" aria-label="Choose an attention head" id="headBtns"></div>
+    <p id="headInfo" class="muted" style="margin:0 0 10px"></p>
+    <div style="overflow-x:auto"><div class="hm" id="hm"></div></div>
+  </div>
+</div></section>
+
+<style>
+.stack{display:flex;flex-direction:column;gap:6px}
+.blk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--raise)}
+.blk .tag{font-family:var(--f-display);font-weight:800;font-size:15px;padding:4px 10px;border-radius:8px;color:#0b0e14;white-space:nowrap}
+.arrow{text-align:center;color:var(--faint);line-height:1}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:14px}
+.facts div{background:var(--raise);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--muted)}
+.facts b{display:block;font-family:var(--f-display);font-size:24px;color:var(--fg);white-space:nowrap}
+</style>
+<section class="station" id="layers" aria-labelledby="lT"><div class="wrap st">
+  <div>
+    <div class="num">Step 5</div>
+    <h2 id="lT">Stack the steps into layers</h2>
+    <p>One layer = attention (words share information) + a <b>feed-forward network</b> (each word is processed alone, a place where many facts seem to be stored). Stack dozens of layers. Early layers tend to handle spelling and grammar; later ones handle meaning, facts and the plan for what comes next.</p>
+    <p>Each layer adds its result onto a running total called the <b>residual stream</b>, a shared notepad every layer reads and writes. At the top, the last word’s vector is turned into a score for every token in the vocabulary.</p>
+    <div class="back"><b>Brain link:</b> the stack loosely echoes the ventral visual stream, where V1 → V2 → V4 → IT build edges into shapes into objects. The match is loose: the brain has massive feedback loops and an LLM, while reading, sends information only one way.</div>
+  </div>
+  <div class="card">
+    <div class="stack" aria-label="Diagram of a transformer from text to next word">
+      <div class="blk"><span class="tag" style="background:#c6f26b">Text</span><span>“…because it was too tired”</span></div>
+      <div class="arrow">↓</div>
+      <div class="blk"><span class="tag" style="background:#7ad7ff">Tokens + embeddings</span><span>IDs become vectors, plus a signal for each word’s position</span></div>
+      <div class="arrow">↓</div>
+      <div class="blk" style="border-color:var(--q)"><span class="tag" style="background:var(--q)">Attention</span><span>Words trade information (query, key, value)</span></div>
+      <div class="blk" style="border-color:var(--v)"><span class="tag" style="background:var(--v)">Feed-forward</span><span>Each word is processed on its own</span></div>
+      <div class="arrow muted">↻ repeat × 96 in GPT-3</div>
+      <div class="blk"><span class="tag" style="background:#f4d27a">Next-word scores</span><span>One number for every token in the vocabulary</span></div>
+    </div>
+    <div class="facts">
+      <div><b>175 billion</b>parameters in GPT-3 (2020)</div>
+      <div><b>96</b>layers, 96 heads each</div>
+      <div><b>12,288</b>numbers per embedding</div>
+    </div>
+    <p class="note">GPT-3 figures from Brown et al., 2020. Newer models mostly keep their sizes secret.</p>
+  </div>
+</div></section>
+
+<style>
+.pbars{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.pb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}
+.pb .t{height:22px;border-radius:5px;background:#1d2333;overflow:hidden}
+.pb .t i{display:block;height:100%;background:var(--c);transition:width .35s}
+.pb .n{text-align:right;font-variant-numeric:tabular-nums}
+.pb.pick .w{color:var(--c);font-weight:700}
+.sent{font-family:var(--f-display);font-size:clamp(20px,2.4vw,26px);font-weight:600;margin:12px 0 0;line-height:1.25}
+.sent mark{background:none;color:var(--c);border-bottom:3px solid var(--c)}
+</style>
+<section class="station" id="predict" aria-labelledby="pT"><div class="wrap st">
+  <div>
+    <div class="num">Step 6</div>
+    <h2 id="pT">Pick the next word, then do it again</h2>
+    <p>The scores become probabilities (softmax again). The model then <b>samples</b>: like rolling a weighted die, likely words win often, unlikely ones now and then. Add the chosen word to the text and run the whole stack again for the next one. A long answer is thousands of rounds of this.</p>
+    <p><b>Temperature</b> sets how adventurous the roll is. Low: almost always the top word (safe, repetitive). High: the odds flatten (creative, sometimes nonsense).</p>
+    <div class="back"><b>Brain link:</b> predictive processing theories (Karl Friston, Andy Clark) propose the cortex is also always predicting its next input and learning from the error. The big difference: the brain predicts the world through a body; an LLM predicts only text.</div>
+  </div>
+  <div class="card">
+    <div class="ends" role="group" aria-label="Choose a prompt" id="pBtns"></div>
+    <div class="ctrl"><label for="ptemp">Temperature <input type="range" id="ptemp" min="0.1" max="2" step="0.05" value="1"></label><b id="ptempV"></b></div>
+    <div class="pbars" id="pbars"></div>
+    <p class="sent" id="sent" aria-live="polite"></p>
+    <div class="row"><button class="btn primary" id="roll">Sample a word</button><button class="btn" id="roll10">Sample 20 times</button></div>
+    <p class="muted" id="tally" style="font-size:14px;margin:10px 0 0"></p>
+    <p class="note">The odds are made up for teaching, not from a real model.</p>
+  </div>
+</div></section>
+
+<section class="station" id="train" aria-labelledby="trT"><div class="wrap st">
+  <div>
+    <div class="num">Step 7</div>
+    <h2 id="trT">Learn by guessing, missing and nudging</h2>
+    <p><b>1. Pre-training.</b> Hide the next word of real text, let the model guess, measure the miss (the <b>loss</b>), and nudge all the weights slightly toward the right answer. The nudging method is <b>backpropagation</b> with gradient descent (popularized for neural networks by Rumelhart, Hinton and Williams, 1986). Repeat over trillions of tokens.</p>
+    <p><b>2. Fine-tuning.</b> Train on examples of helpful question-and-answer conversations.</p>
+    <p><b>3. RLHF</b> (reinforcement learning from human feedback). People rank answers, and the model is rewarded for the kinds they prefer. This is what turned GPT-3 into ChatGPT (released November 30, 2022).</p>
+    <div class="back"><b>Brain link:</b> nobody has found backpropagation in the brain. Synapses mostly learn from local signals (Hebb: “cells that fire together wire together”) plus reward signals such as dopamine prediction errors, which is the closest cousin of RLHF.</div>
+  </div>
+  <div class="card">
+    <p style="margin:0 0 6px" class="sent">The brain has about 86 billion ____</p>
+    <div class="pbars" id="tbars"></div>
+    <div class="facts" style="margin-top:12px"><div><b id="tStep">0</b>training steps</div><div><b id="tLoss">0</b>loss (lower = better)</div></div>
+    <div class="row"><button class="btn primary" id="tGo">Train one step</button><button class="btn" id="tGo10">Train 10 steps</button><button class="btn" id="tReset">Reset</button></div>
+    <p class="note">This is real gradient descent on a tiny model of four choices. Loss = −ln(probability of the right word): it reaches 0 only at 100% certainty.</p>
+  </div>
+</div></section>
+
+<style>
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{color:var(--muted);font-size:13px}
+.cmp tbody th{font-family:var(--f-display);font-size:16px}
+@media(max-width:600px){.cmp thead{display:none}.cmp tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.cmp th,.cmp td{border:0;padding:3px 0}.cmp td::before{content:attr(data-l) ": ";color:var(--muted);font-weight:700}}
+</style>
+<section class="station" id="brain" aria-labelledby="bT"><div class="wrap">
+  <div class="num">Step 8</div>
+  <h2 id="bT">Is an LLM like a brain?</h2>
+  <p>Partly. Both are huge networks of simple units whose connection strengths are learned. The differences are just as important for a psychology student.</p>
+  <div style="overflow-x:auto"><table class="cmp">
+    <thead><tr><th style="width:18%">Feature</th><th>Your brain</th><th>An LLM</th></tr></thead>
+    <tbody>
+      <tr><th>Units</th><td data-l="Brain">About 86 billion neurons, around 100 trillion synapses</td><td data-l="LLM">Billions of artificial “neurons”: each just adds up its inputs and applies a simple function</td></tr>
+      <tr><th>Signals</th><td data-l="Brain">Spikes in time, many neurotransmitters, neuromodulators such as dopamine</td><td data-l="LLM">Plain numbers passed in one sweep; no timing and no chemistry</td></tr>
+      <tr><th>Attention</th><td data-l="Brain">Boosts some signals and quiets others (gain control), driven by goals and salience</td><td data-l="LLM">Query–key matching that decides which words feed each word; same name, different mechanism</td></tr>
+      <tr><th>Memory</th><td data-l="Brain">Hippocampus stores new episodes fast; cortex learns slowly</td><td data-l="LLM">Facts frozen in weights at training; the conversation (context window) is its only working memory</td></tr>
+      <tr><th>Learning</th><td data-l="Brain">Lifelong, local and reward-based, from a few examples</td><td data-l="LLM">Backpropagation over trillions of words, then mostly fixed</td></tr>
+      <tr><th>Grounding</th><td data-l="Brain">Words tied to senses, body and action</td><td data-l="LLM">Words tied only to other words (plus images in some models)</td></tr>
+      <tr><th>Power</th><td data-l="Brain">About 20 watts, a dim light bulb</td><td data-l="LLM">Training uses thousands of chips running for weeks; each answer runs on power-hungry data-centre hardware</td></tr>
+    </tbody>
+  </table></div>
+  <div class="back" style="max-width:860px"><b>Discussion question:</b> an LLM predicts words very well and has no body. Does that make it a mind, a model of one part of a mind, or something else? Tie your answer to Searle’s Chinese Room or Leibniz’s mill from Unit 1.</div>
+</div></section>
+
+<style>
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.qz .card p{margin:0 0 10px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-size:15px}
+.opt.ok{border-color:#5fe0a3;background:color-mix(in srgb,#5fe0a3 18%,var(--raise))}
+.opt.no{border-color:#ff8f8f;background:color-mix(in srgb,#ff8f8f 14%,var(--raise))}
+.why{font-size:14px;color:var(--muted);margin-top:8px}
+.score{font-family:var(--f-display);font-size:22px;margin:0 0 14px}
+</style>
+<section class="station" id="quiz" aria-labelledby="qzT"><div class="wrap">
+  <h2 id="qzT">Quiz yourself</h2>
+  <p class="score" id="score" aria-live="polite"></p>
+  <div class="qz" id="qz"></div>
+</div></section>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.gl div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.gl b{font-family:var(--f-display);font-size:18px;display:block;margin-bottom:4px}
+.gl span{color:var(--muted);font-size:15px}
+footer{padding-block:28px 48px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
+</style>
+<section class="station" id="words" aria-labelledby="wT"><div class="wrap">
+  <h2 id="wT">What the letters stand for, and where they came from</h2>
+  <div class="gl">
+    <div><b>LLM: large language model</b><span>“Large” for billions of parameters and trillions of training words; “language model” is a 1980s speech-recognition term for any system that scores how likely a word sequence is.</span></div>
+    <div><b>GPT: generative pre-trained transformer</b><span>OpenAI, 2018. Generative: it produces text. Pre-trained: first trained on raw text, then specialised. Transformer: the 2017 design it is built on.</span></div>
+    <div><b>Transformer</b><span>Named in “Attention Is All You Need” (Google, 2017) because each layer transforms one sequence of vectors into another. It replaced RNNs (recurrent neural networks), which read one word at a time and forgot long-range context.</span></div>
+    <div><b>Softmax</b><span>A soft version of “max”: instead of keeping only the biggest score, it gives the biggest the largest share and the rest smaller shares, all adding to 100%.</span></div>
+    <div><b>Embedding</b><span>From mathematics: words are “embedded” as points in a space of many dimensions. The idea traces to linguist J. R. Firth (1957): “You shall know a word by the company it keeps.”</span></div>
+    <div><b>RLHF: reinforcement learning from human feedback</b><span>Proposed by Christiano and colleagues in 2017, then used for InstructGPT and ChatGPT in 2022. Reinforcement learning itself grew partly out of animal-conditioning research.</span></div>
+    <div><b>Context window</b><span>How many tokens the model can attend to at once: its working memory. It grew from 2,048 tokens in GPT-3 to hundreds of thousands in today’s models.</span></div>
+    <div><b>Hallucination</b><span>A confident but false answer. It follows from the design: the model writes what is likely to come next, which is not always what is true.</span></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Built for Professor Freed’s students. Toy numbers on this page are illustrative; the real figures cited are from Vaswani et al. (2017), Mikolov et al. (2013) and Brown et al. (2020). <a href="index.html" style="color:var(--muted)">← All units</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const softmax=(a,t=1)=>{const m=Math.max(...a.map(x=>x/t));const e=a.map(x=>Math.exp(x/t-m));const s=e.reduce((p,c)=>p+c,0);return e.map(x=>x/s)};
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+
+/* ---------- shared sentence for attention ---------- */
+const DIMS=['living thing','place','state','grammar'];
+const BASE=[
+ {w:'The',k:[0,0,0,2],q:[0,0,0,1],v:[0,0,0,1]},
+ {w:'animal',k:[3,0,.3,0],q:[0,0,0,1],v:[3,0,0,0]},
+ {w:"didn't",k:[0,0,1,.5],q:[1.2,0,0,.4],v:[0,0,1,.5]},
+ {w:'cross',k:[.3,.3,.5,.2],q:[1.6,.4,0,0],v:[0,.5,.5,0]},
+ {w:'the',k:[0,0,0,2],q:[0,0,0,1],v:[0,0,0,1]},
+ {w:'street',k:[0,3,.3,0],q:[0,0,0,1],v:[0,3,0,0]},
+ {w:'because',k:[0,0,.5,1],q:[0,0,1,.5],v:[0,0,.5,1]},
+ {w:'it',k:[.5,.5,0,.5],q:[1.4,1.4,0,0],v:[.5,.5,0,.5]},
+ {w:'was',k:[0,0,1,.5],q:[1,1,0,.3],v:[0,0,1,.3]},
+ {w:'too',k:[0,0,1,.3],q:[0,0,1.6,0],v:[0,0,1,0]},
+];
+const ENDQ={tired:[2.4,0,.4,0],scared:[2.4,0,.4,0],wide:[0,2.4,.4,0],busy:[0,2.4,.4,0]};
+const st={end:'tired',qi:10,temp:1};
+const toks=()=>BASE.concat([{w:st.end,k:[0,0,2,0],q:ENDQ[st.end],v:[0,0,2,0]}]);
+const attend=(qi,temp)=>{const T=toks();const q=T[qi].q;const sc=T.slice(0,qi+1).map(t=>dot(q,t.k)/2);const w=softmax(sc,1/temp);return{T,sc,w}};
+
+/* ---------- hero wiring ---------- */
+const wire=$('#wire');
+const drawWire=()=>{
+  const W=wire.clientWidth,H=wire.clientHeight;if(!W)return;
+  const {T,w}=attend(st.qi,st.temp);const n=T.length,top=18,gap=(H-52)/(n-1);
+  const lx=Math.max(70,W*.26),rx=W-Math.max(70,W*.26);
+  let s='';
+  T.forEach((t,i)=>{if(i>st.qi)return;const a=w[i];const y=top+i*gap;
+    s+=`<path d="M${rx-12} ${top+st.qi*gap} C ${(lx+rx)/2} ${top+st.qi*gap}, ${(lx+rx)/2} ${y}, ${lx+12} ${y}" fill="none" stroke="var(--q)" stroke-opacity="${.15+a*.85}" stroke-width="${1+a*16}" stroke-linecap="round"/>`});
+  T.forEach((t,i)=>{const y=top+i*gap;const a=i<=st.qi?w[i]:0;const fut=i>st.qi;
+    s+=`<text x="${lx}" y="${y+5}" text-anchor="end" fill="${fut?'#4a5268':'var(--k)'}" font-weight="${a>.25?700:400}">${esc(t.w)}</text>`;
+    if(!fut)s+=`<text x="${lx+18}" y="${y-6}" fill="var(--muted)" font-size="13" style="font-size:13px">${a>=.02?Math.round(a*100)+'%':''}</text>`;
+    s+=`<g class="qw" data-i="${i}" tabindex="0" role="button" aria-label="Make ${esc(t.w)} the asking word" style="cursor:pointer"><rect x="${rx-6}" y="${y-14}" width="${W-rx}" height="26" fill="transparent"/><text x="${rx}" y="${y+5}" fill="${i===st.qi?'var(--q)':'var(--fg)'}" font-weight="${i===st.qi?800:400}">${i===st.qi?'▸ ':''}${esc(t.w)}</text></g>`});
+  s+=`<text x="${lx}" y="${H-6}" text-anchor="end" fill="var(--k)" style="font-size:13px">keys</text><text x="${rx}" y="${H-6}" fill="var(--q)" style="font-size:13px">query</text>`;
+  wire.innerHTML=s;
+  wire.querySelectorAll('.qw').forEach(g=>{const f=()=>{setQ(+g.dataset.i)};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+  const {T:T2,w:w2}=attend(st.qi,st.temp);let best=0;w2.forEach((x,i)=>{if(x>w2[best])best=i});
+  const asking=T2[st.qi].w;
+  $('#verdict').textContent=st.qi===7?`“it” splits its attention: ${Math.round(w2[1]*100)}% animal, ${Math.round(w2[5]*100)}% street. The clue hasn’t arrived yet.`:`“${asking}” looks mostly at “${T2[best].w}” (${Math.round(w2[best]*100)}%).`;
+  $('#endW').textContent=st.end;
+};
+const roWire=new ResizeObserver(drawWire);roWire.observe(wire);
+
+/* ---------- QKV table ---------- */
+const qSel=$('#qSel');
+const cell=(v,c)=>`<i style="background:color-mix(in srgb,${c} ${Math.min(100,Math.abs(v)/3*100)}%,#1d2333)" title="${v}"></i>`;
+const drawQKV=()=>{
+  const T=toks();qSel.innerHTML=T.map((t,i)=>`<option value="${i}"${i===st.qi?' selected':''}>${esc(t.w)}</option>`).join('');
+  const {sc,w}=attend(st.qi,st.temp);
+  $('#mBody').innerHTML=T.slice(0,st.qi+1).map((t,i)=>`<tr><td>${esc(t.w)}</td><td><span class="cells">${t.k.map(x=>cell(x,'var(--k)')).join('')}</span></td><td class="n">${sc[i].toFixed(1)}</td><td class="n">${(w[i]*100).toFixed(0)}%</td><td><div class="bar" style="width:${w[i]*100}%"></div></td></tr>`).join('');
+  const out=[0,1,2,3].map(d=>T.slice(0,st.qi+1).reduce((s,t,i)=>s+w[i]*t.v[d],0));
+  const q=T[st.qi].q;
+  $('#mOut').innerHTML=`<span class="q">Query of “${esc(T[st.qi].w)}”</span> <span class="cells">${q.map(x=>cell(x,'var(--q)')).join('')}</span> → blended <span class="v">value</span> <span class="cells">${out.map(x=>cell(x,'var(--v)')).join('')}</span><br><span class="muted">New meaning, strongest dimension: <b>${DIMS[out.indexOf(Math.max(...out))]}</b> (${out.map(x=>x.toFixed(2)).join(', ')}). Dimensions: ${DIMS.join(', ')}.</span>`;
+  $('#tempV').textContent=st.temp<.8?'(soft: spread out)':st.temp>1.4?'(sharp: winner takes most)':'(standard)';
+};
+const setQ=i=>{st.qi=i;drawWire();drawQKV()};
+qSel.addEventListener('change',()=>setQ(+qSel.value));
+$('#temp').addEventListener('input',e=>{st.temp=+e.target.value;drawWire();drawQKV()});
+document.querySelectorAll('.end').forEach(b=>b.addEventListener('click',()=>{st.end=b.dataset.e;document.querySelectorAll('.end').forEach(x=>x.setAttribute('aria-pressed',x===b));st.qi=10;drawWire();drawQKV();drawHM()}));
+
+/* ---------- tokenizer ---------- */
+const PRE=['neuro','psycho','psych','micro','un','re','pre','over'],SUF=['ists','ist','ness','ing','ation','tion','ment','ed','ly','ous','s'];
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%50257;return h};
+const HUES=['#7ad7ff','#ffd166','#5fe0a3','#ff9ec0','#b58bff','#ffb547'];
+const tokenize=txt=>{const out=[];const re=/(\s*)([A-Za-z]+|[0-9]+|[^\sA-Za-z0-9])/g;let m;
+  while((m=re.exec(txt))){let sp=m[1]?'·':'';let w=m[2];
+    const parts=[];
+    if(/^[A-Za-z]+$/.test(w)&&w.length>6){let lw=w;for(const p of PRE)if(lw.toLowerCase().startsWith(p)&&lw.length-p.length>3){parts.push(lw.slice(0,p.length));lw=lw.slice(p.length);break}
+      let tail='';for(const s of SUF)if(lw.toLowerCase().endsWith(s)&&lw.length-s.length>2){tail=lw.slice(-s.length);lw=lw.slice(0,-s.length);break}
+      while(lw.length>7){parts.push(lw.slice(0,5));lw=lw.slice(5)}parts.push(lw);if(tail)parts.push(tail)}
+    else parts.push(w);
+    parts.forEach((p,i)=>out.push((i===0?sp:'')+p))}
+  return out};
+const drawTok=()=>{const v=$('#tokIn').value.slice(0,400);let T=tokenize(v);
+  $('#toks').innerHTML=T.map((t,i)=>`<span class="tok" style="--h:${HUES[i%6]}">${esc(t)}<small>${hash(t)}</small></span>`).join('');
+  $('#nW').textContent=(v.match(/[A-Za-z0-9']+/g)||[]).length;$('#nT').textContent=T.length};
+$('#tokIn').addEventListener('input',drawTok);
+
+/* ---------- embedding map ---------- */
+const WORDS=[['cat',.14,.2,'#ff9ec0'],['dog',.22,.13,'#ff9ec0'],['horse',.28,.24,'#ff9ec0'],['animal',.17,.3,'#ff9ec0'],['street',.74,.18,'#7ad7ff'],['city',.84,.13,'#7ad7ff'],['park',.7,.3,'#7ad7ff'],['neuron',.18,.74,'#5fe0a3'],['synapse',.12,.84,'#5fe0a3'],['brain',.28,.7,'#5fe0a3'],['dopamine',.27,.86,'#5fe0a3'],['happy',.72,.72,'#ffb547'],['sad',.84,.84,'#ffb547'],['tired',.7,.86,'#ffb547'],['afraid',.86,.7,'#ffb547'],['man',.43,.46,'#b58bff'],['woman',.57,.42,'#b58bff'],['king',.43,.6,'#b58bff'],['queen',.57,.56,'#b58bff']];
+const mapSt={sel:null,an:false};const map=$('#map');
+const vecOf=w=>{const [,x,y]=w;return[x,y,x*y,1-x,y*y,x-y,(x+y)/2,Math.sin(x*6)].map(v=>+(v*2-1).toFixed(2))};
+const drawMap=()=>{const W=map.clientWidth,H=map.clientHeight;if(!W)return;const P=a=>[24+a[1]*(W-48),18+a[2]*(H-36)];
+  let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c6f26b"/></marker></defs>';
+  if(mapSt.an){const g=n=>P(WORDS.find(w=>w[0]===n));[['man','woman'],['king','queen']].forEach(([a,b])=>{const [x1,y1]=g(a),[x2,y2]=g(b);s+=`<line x1="${x1}" y1="${y1}" x2="${x2-6}" y2="${y2+2}" stroke="#c6f26b" stroke-width="3" marker-end="url(#ah)"/>`})}
+  const near=mapSt.sel?WORDS.filter(w=>w!==mapSt.sel).map(w=>[w,Math.hypot(w[1]-mapSt.sel[1],w[2]-mapSt.sel[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>a[0]):[];
+  if(mapSt.sel){const [x,y]=P(mapSt.sel);near.forEach(n=>{const [a,b]=P(n);s+=`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="#eceef4" stroke-opacity=".35" stroke-dasharray="4 4"/>`})}
+  WORDS.forEach((w,i)=>{const [x,y]=P(w);const on=w===mapSt.sel||near.includes(w);
+    s+=`<g class="mw" data-i="${i}" tabindex="0" role="button" aria-label="${w[0]}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${w===mapSt.sel?9:6}" fill="${w[3]}"/><text x="${x+11}" y="${y+5}" fill="${on||!mapSt.sel?'var(--fg)':'var(--faint)'}" font-weight="${w===mapSt.sel?700:400}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${w[0]}</text></g>`});
+  map.innerHTML=s;
+  map.querySelectorAll('.mw').forEach(g=>{const f=()=>{mapSt.sel=WORDS[+g.dataset.i];drawMap();showVec(near)};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+};
+const showVec=()=>{const w=mapSt.sel;if(!w)return;const near=WORDS.filter(x=>x!==w).map(x=>[x,Math.hypot(x[1]-w[1],x[2]-w[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>a[0][0]);
+  $('#mapInfo').innerHTML=`<b>${w[0]}</b>: nearest neighbours ${near.join(', ')}. The first 8 of its numbers:`;
+  $('#vec').innerHTML=vecOf(w).map(v=>`<div style="background:${v>=0?'color-mix(in srgb,#c6f26b '+Math.round(Math.abs(v)*100)+'%,#1d2333)':'color-mix(in srgb,#ff7fb0 '+Math.round(Math.abs(v)*100)+'%,#1d2333)'};color:${Math.abs(v)>.45?'#0b0e14':'#eceef4'}">${v}</div>`).join('')};
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+$('#analogy').addEventListener('click',()=>{mapSt.an=!mapSt.an;$('#analogy').textContent=mapSt.an?'Hide the arrows':'Show king − man + woman';$('#mapInfo').textContent=mapSt.an?'The two arrows point the same way: “male → female” is a direction on the map. Start at king, subtract man, add woman, and you land beside queen.':'Tap a word to see its numbers and its nearest neighbours.';drawMap()});
+
+/* ---------- heads heatmap ---------- */
+const HEADS={prev:['Previous word','Each word mostly looks one step back, which helps with spelling and grammar.'],who:['Who is it?','The last word hunts back for the thing it describes. Change the last word above and this head follows.'],sink:['Park on the first word','When a head has nothing useful to find, it parks its attention on the first token, a real quirk called an attention sink.'],verb:['Verb finds its actor','Verbs look back for who is doing them: “cross” finds “animal,” “was” finds “it.”']};
+let head='who';
+$('#headBtns').innerHTML=Object.entries(HEADS).map(([k,v])=>`<button class="chip hb" data-h="${k}" aria-pressed="${k===head}">${v[0]}</button>`).join('');
+const pattern=(h,i,j)=>{if(j>i)return null;
+  if(h==='prev')return j===i-1?6:j===i?2:i===0?1:.2;
+  if(h==='sink')return j===0?6:j===i?1.5:.3;
+  if(h==='verb'){const m={2:1,3:1,8:7,7:1,10:7};return m[i]===j?6:j===i?1.5:.3}
+  if(h==='who'){if(i===10){const a=attend(10,1).w;return a[j]*10}if(i===7)return j===1||j===5?4:.4;return j===i?3:.4}};
+const drawHM=()=>{const T=toks();const n=T.length;let s=`<div class="rl"></div>`+T.map(t=>`<div class="cl">${esc(t.w)}</div>`).join('');
+  for(let i=0;i<n;i++){const raw=T.map((_,j)=>pattern(head,i,j));const ok=raw.filter(x=>x!==null);const sum=ok.reduce((a,b)=>a+b,0);
+    s+=`<div class="rl">${esc(T[i].w)}</div>`+raw.map((x,j)=>x===null?'<div class="x"></div>':`<div style="background:color-mix(in srgb,var(--q) ${Math.round(x/sum*100)}%,#151a26)" title="${esc(T[i].w)} → ${esc(T[j].w)}: ${Math.round(x/sum*100)}%"></div>`).join('')}
+  const hm=$('#hm');hm.style.gridTemplateColumns=`5.5em repeat(${n},minmax(26px,1fr))`;hm.innerHTML=s;$('#headInfo').textContent=HEADS[head][1]};
+document.querySelectorAll('.hb').forEach(b=>b.addEventListener('click',()=>{head=b.dataset.h;document.querySelectorAll('.hb').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHM()}));
+
+/* ---------- next word ---------- */
+const PROMPTS=[{p:'The cat sat on the',c:[['mat',4],['floor',3.2],['couch',3],['windowsill',2.6],['keyboard',2.4],['roof',1.8],['moon',0]]},{p:'Neurons talk to each other using',c:[['neurotransmitters',3.6],['chemicals',3.4],['signals',2.9],['electricity',2.8],['synapses',2.6],['words',.4],['WiFi',-.6]]},{p:'After the exam, the students felt',c:[['relieved',3.8],['tired',3.2],['exhausted',3],['happy',2.6],['nervous',2],['hungry',1.6],['purple',-1]]}];
+const pr={i:0,t:1,pick:null,tally:null};
+$('#pBtns').innerHTML=PROMPTS.map((p,i)=>`<button class="chip pbtn" data-i="${i}" aria-pressed="${i===0}">${esc(p.p)} …</button>`).join('');
+const probs=()=>softmax(PROMPTS[pr.i].c.map(c=>c[1]),pr.t);
+const drawP=()=>{const P=PROMPTS[pr.i],p=probs();
+  $('#pbars').innerHTML=P.c.map((c,j)=>`<div class="pb${pr.pick===j?' pick':''}"><span class="w">${esc(c[0])}</span><span class="t"><i style="width:${p[j]*100}%"></i></span><span class="n">${(p[j]*100).toFixed(p[j]<.01?1:0)}%</span></div>`).join('');
+  $('#ptempV').textContent=pr.t.toFixed(2);
+  $('#sent').innerHTML=esc(P.p)+' '+(pr.pick===null?'<span class="muted">…</span>':`<mark>${esc(P.c[pr.pick][0])}</mark>.`);
+  $('#tally').textContent=pr.tally?'20 rolls: '+Object.entries(pr.tally).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`${w} ×${n}`).join(', '):''};
+const sample=()=>{const p=probs();let r=Math.random(),j=0;while(j<p.length-1&&(r-=p[j])>0)j++;return j};
+document.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{pr.i=+b.dataset.i;pr.pick=null;pr.tally=null;document.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));drawP()}));
+$('#ptemp').addEventListener('input',e=>{pr.t=+e.target.value;pr.tally=null;drawP()});
+$('#roll').addEventListener('click',()=>{pr.pick=sample();drawP()});
+$('#roll10').addEventListener('click',()=>{const t={};for(let k=0;k<20;k++){const w=PROMPTS[pr.i].c[sample()][0];t[w]=(t[w]||0)+1}pr.tally=t;pr.pick=null;drawP()});
+
+/* ---------- training ---------- */
+const TR=['neurons','dollars','stars','ideas'];let tl,tsteps;
+const tReset=()=>{tl=[0,.6,.4,.3];tsteps=0;drawT()};
+const drawT=()=>{const p=softmax(tl);$('#tbars').innerHTML=TR.map((w,j)=>`<div class="pb${j===0?' pick':''}"><span class="w">${w}${j===0?' ✓':''}</span><span class="t"><i style="width:${p[j]*100}%;background:${j===0?'#5fe0a3':'#8ea3c4'}"></i></span><span class="n">${(p[j]*100).toFixed(0)}%</span></div>`).join('');$('#tStep').textContent=tsteps;$('#tLoss').textContent=(-Math.log(p[0])).toFixed(2)};
+const tStep=()=>{const p=softmax(tl);tl=tl.map((x,j)=>x+.8*((j===0?1:0)-p[j]));tsteps++};
+$('#tGo').addEventListener('click',()=>{tStep();drawT()});
+$('#tGo10').addEventListener('click',()=>{for(let k=0;k<10;k++)tStep();drawT()});
+$('#tReset').addEventListener('click',tReset);
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['In attention, what does the query represent?',['What the current word is looking for','The meaning a word hands over','The word’s position in the sentence','The final answer'],0,'The query is the question; keys are what it is matched against; values are what gets passed along.'],
+ ['Why can’t “it” work out its meaning in “…because it was too tired” at the moment it is read?',['It has no embedding','The clue “tired” comes later, and the model can only look back','Pronouns are ignored','Softmax removes it'],1,'The causal mask blocks future words; the word “tired” resolves it when it arrives.'],
+ ['What does softmax do?',['Deletes low scores','Turns scores into percentages that add up to 100%','Picks a word at random','Adds the values together'],1,'A soft version of max: the biggest score gets the biggest share.'],
+ ['Raising the temperature makes the model…',['More repetitive','More random and adventurous','Faster','Use fewer tokens'],1,'Higher temperature flattens the odds so unlikely words get picked more often.'],
+ ['Which brain process is closest to RLHF?',['Myelination','Dopamine reward-prediction-error learning','The pupil reflex','Neurogenesis'],1,'Both strengthen behaviour that leads to reward: human approval for the model, dopamine signals in the brain.'],
+ ['Embeddings are most like which idea from neuroscience?',['A single grandmother cell','A population code across many neurons','An action potential','The blood–brain barrier'],1,'Meaning lives in the pattern across many numbers, not in any one of them.']];
+const qs={};
+$('#qz').innerHTML=QZ.map((q,i)=>`<div class="card"><p>${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="why" id="why${i}" aria-live="polite"></div></div>`).join('');
+const drawScore=()=>{const n=Object.keys(qs).length,r=Object.values(qs).filter(Boolean).length;$('#score').textContent=n?`${r} of ${n} right so far (${QZ.length} questions)`:`${QZ.length} questions. Answer before you scroll back up.`};
+document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.q,j=+b.dataset.o,q=QZ[i];if(i in qs)return;qs[i]=j===q[2];
+  document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>{if(+x.dataset.o===q[2])x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  $('#why'+i).textContent=(j===q[2]?'Right. ':'Not quite. ')+q[3];drawScore()}));
+
+drawTok();drawQKV();drawHM();drawP();tReset();drawScore();
+}
+</script>
+</body>
+</html>
