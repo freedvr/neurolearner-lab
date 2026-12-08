@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consciousness</title>
+<meta name="description" content="Professor Freed’s interactive unit on consciousness: the hard problem, the brain in nine states, Global Workspace, higher-order and integrated information theories, Orch-OR, thought experiments, mystical states and free will.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday study unit, same dark lab as the other units
+   IDEA a consciousness dial: switch the brain between waking, dreaming, anesthesia and more
+   PICTURE a glass brain whose regions and long-range links brighten or fade with each state
+   COLOUR lab night #0b0e14; unit accent orchid #f28cff; front of brain gold, back sky, deep structures mint
+   TYPE Bricolage Grotesque + Atkinson Hyperlegible (the site's own)
+   LAYOUT title, then brain and state dial side by side; stations below, demo beside text, stacked on phones */
+:root{color-scheme:dark;--bg:#0b0e14;--bg-2:#141a27;--panel:#11151e;--raise:#1a2030;--line:#283044;--fg:#eceef4;--muted:#a3abbc;--faint:#949cae;--chalk:#f4d27a;--c:#f28cff;--front:#ffd166;--back:#7ad7ff;--deep:#5fe0a3;--f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:radial-gradient(ellipse 80% 40% at 70% 0%,#1d1530 0%,var(--bg) 70%) no-repeat,var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+p{max-width:68ch}
+.muted{color:var(--muted)}
+.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--c);color:#1a0a1d;border-color:var(--c)}
+.chip{min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#1a0a1d;font-weight:700}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:100;background:#ffd166;color:#16130a;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<a class="skip-link" href="#main">Skip to the lesson</a>
+
+<style>
+.top{padding-block:22px 8px}
+.home-link{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.home-link:hover{color:var(--fg)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px 40px;align-items:end;margin-top:14px}
+.unitno{font-size:14px;font-weight:700;color:var(--c)}
+h1{font-size:clamp(34px,5.4vw,54px);margin:4px 0 0}
+.lead{color:var(--muted);font-size:17px;margin:0}
+.toc{position:sticky;top:0;z-index:20;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);border-block:1px solid var(--line);margin-top:22px}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px;scrollbar-width:none}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 11px;border-radius:8px;white-space:nowrap}
+.toc a:hover{color:var(--fg);background:var(--panel)}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+</style>
+<header class="top wrap">
+  <a class="home-link" href="index.html">← All units</a>
+  <div class="head">
+    <div>
+      <div class="unitno">Unit 14 · Consciousness</div>
+      <h1>Why does any of this feel like something?</h1>
+    </div>
+    <p class="lead">Neurons fire, ions flow, transmitters cross the gap. Somewhere in that, there is <i>you</i>, seeing red and feeling pain. This unit asks how, using the brain in nine different states, the four big theories, five famous thought experiments and the free will debate.</p>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#dial">The consciousness dial</a><a href="#what">1 What is it?</a><a href="#hard">2 The hard problem</a><a href="#gwt">3 Global Workspace</a><a href="#hot">4 First- vs. higher-order</a><a href="#iit">5 IIT and Φ</a><a href="#orch">6 Quantum (Orch-OR)</a><a href="#thought">7 Thought experiments</a><a href="#mystic">8 Mystical states</a><a href="#will">9 Free will</a><a href="#quiz">Quiz</a><a href="#words">Glossary</a>
+</div></nav>
+
+<main id="main" tabindex="-1">
+<style>
+.dial{padding-block:26px 40px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.bench{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.brainbox{position:relative;aspect-ratio:600/420}
+.brainbox svg{position:absolute;inset:0;width:100%;height:100%}
+.reg{transition:fill-opacity .5s,stroke-opacity .5s}
+.link{fill:none;stroke-linecap:round;transition:stroke-opacity .5s,stroke-width .5s;stroke-dasharray:6 10;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.rl{font-family:var(--f-body);font-size:14px;fill:var(--fg);paint-order:stroke;stroke:#11151e;stroke-width:4px;pointer-events:none}
+.states{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
+.meter .t{height:14px;border-radius:7px;background:#1d2333;overflow:hidden}
+.meter .t i{display:block;height:100%;background:linear-gradient(90deg,#5b3a6b,var(--c));transition:width .5s}
+.meter b{font-family:var(--f-display);font-size:22px;white-space:nowrap}
+.side h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px}
+.facts{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.facts li{padding:10px 12px;border-radius:10px;background:var(--raise);font-size:15px}
+.facts li b{color:var(--chalk)}
+.src{font-size:13px;color:var(--faint)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+@media(max-width:860px){.dgrid{grid-template-columns:1fr}}
+</style>
+<section class="dial wrap" id="dial" aria-labelledby="dialT">
+  <div class="dgrid">
+    <div class="bench">
+      <div class="brainbox"><svg id="brain" viewBox="0 0 600 420" role="img" aria-labelledby="dialT stName">
+        <defs>
+          <clipPath id="cortex"><path id="outline" d="M86 222C78 140 160 62 292 58C420 54 522 104 534 196C544 258 506 296 448 300L404 300C384 328 334 334 300 318C238 330 158 318 118 288C98 272 88 250 86 222Z"/></clipPath>
+          <radialGradient id="glass" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#2a3350"/><stop offset="1" stop-color="#141a29"/></radialGradient>
+        </defs>
+        <path d="M86 222C78 140 160 62 292 58C420 54 522 104 534 196C544 258 506 296 448 300L404 300C384 328 334 334 300 318C238 330 158 318 118 288C98 272 88 250 86 222Z" fill="url(#glass)" stroke="#3a4560" stroke-width="2"/>
+        <g clip-path="url(#cortex)">
+          <ellipse class="reg" id="r-pfc" cx="150" cy="170" rx="88" ry="110" fill="var(--front)"/>
+          <ellipse class="reg" id="r-post" cx="430" cy="185" rx="125" ry="120" fill="var(--back)"/>
+          <ellipse class="reg" id="r-v1" cx="528" cy="215" rx="26" ry="42" fill="#ffffff"/>
+          <path d="M150 112C210 70 300 66 360 88M180 300C230 270 300 268 360 292M250 150C270 200 270 240 250 290" fill="none" stroke="#0b0e14" stroke-opacity=".35" stroke-width="3"/>
+        </g>
+        <ellipse class="reg" id="r-cb" cx="452" cy="322" rx="62" ry="34" fill="#8ea3c4"/>
+        <path class="reg" id="r-stem" d="M318 300C332 300 346 300 356 302L360 400C350 408 334 408 326 400Z" fill="#c9a77a"/>
+        <ellipse class="reg" id="r-thal" cx="306" cy="208" rx="30" ry="20" fill="var(--deep)" stroke="#0b0e14" stroke-width="2"/>
+        <ellipse class="reg" id="r-cla" cx="252" cy="210" rx="6" ry="42" fill="#b8f5d6" transform="rotate(-8 252 210)" stroke="#0b0e14" stroke-width="1.5"/>
+        <circle class="reg" id="r-mpfc" cx="128" cy="150" r="13" fill="var(--c)" stroke="#0b0e14" stroke-width="2"/>
+        <circle class="reg" id="r-pcc" cx="372" cy="138" r="13" fill="var(--c)" stroke="#0b0e14" stroke-width="2"/>
+        <path class="link" id="l-fb" d="M168 182C250 120 340 120 420 176" stroke="#fff"/>
+        <path class="link" id="l-tf" d="M290 200C250 200 200 196 170 186" stroke="var(--deep)"/>
+        <path class="link" id="l-tp" d="M322 204C360 200 390 192 418 182" stroke="var(--deep)"/>
+        <path class="link" id="l-dmn" d="M140 146C220 104 300 104 360 134" stroke="var(--c)"/>
+        <text class="rl" x="150" y="334" text-anchor="middle">Prefrontal cortex</text>
+        <text class="rl" x="400" y="96">Posterior hot zone</text>
+        <text class="rl" x="548" y="160" text-anchor="middle">V1</text>
+        <text class="rl" x="306" y="244" text-anchor="middle">Thalamus</text>
+        <text class="rl" x="216" y="270" text-anchor="middle">Claustrum</text>
+        <text class="rl" x="372" y="388" >Brainstem</text>
+        <text class="rl" x="452" y="365" text-anchor="middle">Cerebellum</text>
+        <text class="rl" x="250" y="96" text-anchor="middle" style="fill:var(--c)">Default mode network</text>
+      </svg></div>
+      <div class="legend"><span><i style="background:var(--front)"></i>front</span><span><i style="background:var(--back)"></i>back (posterior)</span><span><i style="background:var(--deep)"></i>deep relays</span><span><i style="background:var(--c)"></i>default mode network</span><span><i style="background:#fff"></i>moving dashes = long-range communication</span></div>
+      <div class="states" role="group" aria-label="Choose a state of consciousness" id="stBtns"></div>
+    </div>
+    <div class="side">
+      <h2 id="dialT">Turn the consciousness dial</h2>
+      <p class="muted" style="margin:0">Pick a state. Brighter regions are more active; moving lines show which areas are still talking to each other. This is the search for the NCC, the neural correlates of consciousness.</p>
+      <h3 id="stName" style="font-size:24px;margin:16px 0 0"></h3>
+      <div class="meter"><span class="muted" style="font-size:14px">Awareness</span><span class="t"><i id="lvl"></i></span><b id="lvlT"></b></div>
+      <ul class="facts" id="stFacts" aria-live="polite"></ul>
+      <p class="src" id="stSrc"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.station{padding-block:44px;border-top:1px solid var(--line)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:start}
+.station h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 12px}
+.num{font-family:var(--f-display);font-weight:800;color:var(--c);font-size:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.note{font-size:14px;color:var(--faint);margin-top:10px}
+.back{font-size:15px;background:var(--raise);border-radius:12px;padding:12px 14px;margin-top:14px}
+.back b{color:var(--chalk)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sort{display:flex;flex-direction:column;gap:8px}
+.sitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--raise)}
+.sitem .bs{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.sitem .bs button{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
+.sitem.ok{outline:2px solid #5fe0a3}.sitem.no{outline:2px solid #ff8f8f}
+.sitem .why{grid-column:1/-1;font-size:14px;color:var(--muted)}
+@media(max-width:860px){.st{grid-template-columns:1fr}}
+@media(max-width:520px){.sitem{grid-template-columns:1fr}.sitem .bs{justify-content:start}}
+</style>
+<section class="station" id="what" aria-labelledby="wT"><div class="wrap st">
+  <div>
+    <div class="num">Step 1</div>
+    <h2 id="wT">What is consciousness?</h2>
+    <p>A working definition: being aware of, and able to think about, your own existence, sensations, thoughts and surroundings. That includes awareness of things inside you and outside you.</p>
+    <p>At its core is <b>phenomenal consciousness</b>: subjective experience, also called <b>qualia</b>, such as the redness of red or the ache of a headache. It is life from the <b>first-person perspective</b> (1PP). Christof Koch simply calls it “experience.” Philosopher Thomas Nagel’s 1974 question sums it up: what is it like to be you, or to be a bat?</p>
+    <p>Two core debates: is consciousness purely physical, or is something non-material involved? And can there be consciousness without self-awareness, as in animals and infants?</p>
+    <div class="back"><b>Why does it exist at all?</b> Possible jobs: flexible decisions and planning, empathy for cooperative species, pulling senses and memories into one picture, introspection and moral reasoning. Yet DNA copies itself, and a self-driving car stops at red lights, with no experience needed. So why aren’t we like that?</div>
+  </div>
+  <div class="card">
+    <p style="margin:0 0 10px;font-weight:700">Sort each example. Is it about <span style="color:var(--back)">phenomenal</span> experience (what it feels like), or <span style="color:var(--front)">access</span> (information you can use, report and act on)? Ned Block drew this line in 1995.</p>
+    <div class="sort" id="sort"></div>
+    <p class="note">Two more terms from the slides: <b>transitive</b> consciousness is being conscious <i>of</i> something; <b>intransitive</b> consciousness is just being awake and aware, with no particular focus. <b>Intentionality</b> is the “aboutness” of a mental state, and not every experience has it: a pain isn’t <i>about</i> anything.</p>
+  </div>
+</div></section>
+
+<style>
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.view{padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--raise);cursor:pointer;text-align:left;min-height:44px}
+.view b{display:block;font-family:var(--f-display);font-size:20px}
+.view[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--raise))}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:8px;margin-top:12px}
+.ans button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:44px;font-size:15px}
+.ans button[aria-pressed=true]{border-color:var(--c);font-weight:700}
+.panel{margin-top:12px;padding:14px;border-radius:12px;background:#0f131c;border-left:4px solid var(--c);font-size:15px}
+.panel h3{font-size:19px;margin:0 0 6px}
+@media(max-width:520px){.views{grid-template-columns:1fr}}
+</style>
+<section class="station" id="hard" aria-labelledby="hT"><div class="wrap st">
+  <div>
+    <div class="num">Step 2</div>
+    <h2 id="hT">The hard problem, the impossible problem, or no problem?</h2>
+    <p>Remember where the course started: a neuron sits at −70 mV, reaches −55 mV and fires; the spike jumps between nodes of Ranvier; calcium floods the terminal; transmitters cross the synapse. Photons hit the retina and become spikes in visual cortex. At what point in that chain does seeing <i>feel like</i> something?</p>
+    <p>Philosopher David Chalmers named this the <b>hard problem</b> in 1994 (published 1995). The “easy” problems, explaining how the brain detects, sorts and reports, are hard enough. The hard one is why any of it is <i>experienced</i>. Chalmers didn’t discover it: Leibniz’s mill (Unit 1) made the same point in 1714.</p>
+    <div class="back"><b>Dualism vs. materialism.</b> Dualism (Descartes): mind exists apart from the brain. Its problems: no evidence of a non-physical substance, and no account of how the two interact. Materialism: mind comes entirely from brain. Its varieties are <i>reductionism</i> (consciousness <i>is</i> neural activity) and <i>emergentism</i> (it arises from neural activity the way wetness arises from molecules). Its problem: the <b>explanatory gap</b>, Joseph Levine’s 1983 term for why physical processes should feel like anything.</div>
+  </div>
+  <div class="card">
+    <div class="views" role="group" aria-label="Choose a stance">
+      <button class="view" data-v="hard" aria-pressed="true"><b>Hard</b><span class="muted">Solvable, but we lack the idea</span></button>
+      <button class="view" data-v="imp" aria-pressed="false"><b>Impossible</b><span class="muted">Brains can’t understand it</span></button>
+      <button class="view" data-v="no" aria-pressed="false"><b>No problem</b><span class="muted">Experience is an illusion</span></button>
+    </div>
+    <div class="panel" id="viewP"></div>
+    <p style="margin:16px 0 0;font-weight:700">Proposed answers to the hard problem (tap one):</p>
+    <div class="ans" id="ansB"></div>
+    <div class="panel" id="ansP" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+.theatre{display:grid;grid-template-rows:auto auto auto;gap:10px}
+.backstage{display:flex;flex-wrap:wrap;gap:8px}
+.proc{min-height:44px;padding:8px 12px;border-radius:10px;border:1px dashed #44506a;background:#0f131c;color:var(--muted);cursor:pointer;font-size:15px}
+.proc[aria-pressed=true]{border:1px solid var(--chalk);color:#16130a;background:var(--chalk);font-weight:700}
+.stage{position:relative;padding:18px 14px 16px;border-radius:14px;background:radial-gradient(ellipse 50% 90% at 50% 0%,rgba(255,235,170,.35),rgba(255,235,170,0) 70%),#1a1424;border:1px solid #4a3a5c;text-align:center}
+.stage .on{font-family:var(--f-display);font-weight:800;font-size:clamp(22px,3vw,30px);min-height:1.2em}
+.aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.mod{padding:10px 12px;border-radius:10px;background:var(--raise);border:1px solid var(--line);font-size:14px;transition:border-color .4s,background .4s}
+.mod b{display:block;font-size:15px;color:var(--fg)}
+.mod.lit{border-color:var(--chalk);background:color-mix(in srgb,var(--chalk) 12%,var(--raise))}
+.lab{font-size:13px;color:var(--faint)}
+</style>
+<section class="station" id="gwt" aria-labelledby="gT"><div class="wrap st">
+  <div>
+    <div class="num">Step 3</div>
+    <h2 id="gT">Global Workspace: consciousness as a theatre</h2>
+    <p>Bernard Baars proposed <b>Global Workspace Theory</b> (GWT) in the 1980s. The brain is a theatre. Most work happens <b>backstage</b>, unconsciously: breathing, early sensory processing, habits. <b>Attention</b> is the spotlight that puts a little on <b>stage</b>. Whatever is on stage is <b>broadcast</b> to the whole audience of specialist systems (memory, language, planning, emotion, movement), and that broadcast <i>is</i> conscious access.</p>
+    <p>The stage is small: only a few actors fit at once, which is why you can’t consciously follow two conversations. Stanislas Dehaene and Jean-Pierre Changeux turned it into the <b>Global Neuronal Workspace</b> (GNW): a prefrontal–parietal network that “ignites” when a stimulus reaches awareness and stays quiet when it doesn’t.</p>
+    <div class="back"><b>The catch:</b> GWT explains which information gets used and reported. Does it explain why that broadcast is <i>felt</i> from the first person? Critics say it solves an easy problem and leaves the hard one.</div>
+  </div>
+  <div class="card theatre">
+    <div class="lab">Backstage: always processing, never conscious. Tap one to put it in the spotlight (you’re walking in a park).</div>
+    <div class="backstage" id="procs"></div>
+    <div class="stage" aria-live="polite"><div class="lab" style="color:#e8d8a8">On stage (conscious)</div><div class="on" id="onStage"></div></div>
+    <div class="lab">Audience: specialist systems that receive the broadcast</div>
+    <div class="aud" id="aud"></div>
+  </div>
+</div></section>
+
+<style>
+.scen{display:flex;flex-wrap:wrap;gap:8px}
+.toggle{display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px;border-radius:12px;background:var(--raise)}
+.sw{position:relative;width:58px;height:34px;flex:none;border-radius:17px;border:1px solid var(--line);background:#0b0e14;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--muted);transition:left .25s,background .25s}
+.sw[aria-checked=true]{background:color-mix(in srgb,var(--c) 30%,#0b0e14)}
+.sw[aria-checked=true]::after{left:27px;background:var(--c)}
+.mind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lvl{padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f131c;min-height:84px}
+.lvl .lab{margin-bottom:4px}
+.lvl.off{opacity:.45;border-style:dashed}
+.verd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.verd div{padding:12px;border-radius:12px;background:var(--raise);font-size:15px}
+.verd b{display:block;font-family:var(--f-display);font-size:20px}
+.yes{color:#5fe0a3}.nope{color:#ff8f8f}
+@media(max-width:480px){.mind,.verd{grid-template-columns:1fr}}
+</style>
+<section class="station" id="hot" aria-labelledby="hoT"><div class="wrap st">
+  <div>
+    <div class="num">Step 4</div>
+    <h2 id="hoT">First-order vs. higher-order theories</h2>
+    <p><b>First-order theories</b> (FOT): a state is conscious when it represents the world in the right way. Seeing the red apple <i>is</i> the experience; no thought about the seeing is needed. Fred Dretske argued this, and Michael Tye’s version says conscious states are <b>PANIC</b>: Poised, Abstract, Nonconceptual, Intentional Content. Ned Block is the leading critic of the higher-order view.</p>
+    <p><b>Higher-order theories</b> (HOT): a state is conscious only when another, higher state represents it, as in “I am seeing a red apple.” David Rosenthal’s higher-order thought theory and Peter Carruthers’ work are the main versions; the <b>higher-order perception</b> (HOP), or “inner sense,” variant uses an inner monitor rather than a thought. The prefrontal cortex is the usual candidate for the higher level.</p>
+    <div class="back"><b>Why it matters:</b> HOT explains why you can read a page with your mind elsewhere and take in nothing. FOT says that’s overcomplicated, and that babies and animals surely see red without thinking “I see red.”</div>
+  </div>
+  <div class="card">
+    <div class="scen" role="group" aria-label="Choose a scenario" id="scen"></div>
+    <div class="mind">
+      <div class="lvl" id="hoBox"><div class="lab">Higher-order state</div><div id="hoTxt"></div></div>
+      <div class="lvl" id="foBox"><div class="lab">First-order state</div><div id="foTxt"></div></div>
+    </div>
+    <div class="toggle"><button class="sw" id="hoSw" role="switch" aria-checked="false" aria-labelledby="hoL"></button><span id="hoL">A higher-order thought is present (“I’m aware that I’m …”)</span></div>
+    <div class="verd" aria-live="polite"><div><span class="lab">First-order theory says</span><b id="vFo"></b></div><div><span class="lab">Higher-order theory says</span><b id="vHo"></b></div></div>
+    <p class="note" id="scNote"></p>
+  </div>
+</div></section>
+
+<style>
+.netbox{position:relative;height:300px}
+.netbox svg{position:absolute;inset:0;width:100%;height:100%}
+.phi{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap;margin-top:6px}
+.phi div{font-size:14px;color:var(--muted)}
+.phi b{display:block;font-family:var(--f-display);font-size:34px;color:var(--fg);line-height:1}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;font-size:15px;margin-top:10px;align-items:center}
+.score .h{color:var(--muted);font-size:13px}
+.pill{font-size:13px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.y{background:color-mix(in srgb,#5fe0a3 22%,transparent);color:#9af0c8}.pill.n{background:color-mix(in srgb,#ff8f8f 20%,transparent);color:#ffb3b3}.pill.m{background:color-mix(in srgb,#ffd166 20%,transparent);color:#ffe1a0}
+</style>
+<section class="station" id="iit" aria-labelledby="iT"><div class="wrap st">
+  <div>
+    <div class="num">Step 5</div>
+    <h2 id="iT">Integrated Information Theory: measuring Φ</h2>
+    <p>Neuroscientist Giulio Tononi’s <b>Integrated Information Theory</b> (IIT) starts from experience itself. Every experience is <b>intrinsic</b> (exists for itself), <b>structured</b>, <b>specific</b> (informative), <b>unified</b> (integrated) and <b>definite</b> (exclusion). A system is conscious to the degree it integrates information as a whole, measured by <b>Φ</b> (the Greek letter phi; Tononi has said he chose it because it looks like an I, for information, inside an O, for a whole).</p>
+    <p>A digital camera has millions of pixels but low Φ: each pixel works alone, so cutting the sensor in half loses nothing. A brain is highly integrated <i>and</i> highly differentiated. IIT even explains a puzzle: the cerebellum holds most of your neurons (about 69 of 86 billion) yet losing it doesn’t remove consciousness, because its circuits run in parallel modules with little integration.</p>
+    <div class="back"><b>Controversy:</b> in September 2023, 124 scholars signed a letter calling IIT pseudoscience, which caused an uproar (Nature news, 2023). IIT applies to any system, including AI, and it implies that even simple grids of logic gates have some experience.</div>
+  </div>
+  <div class="card">
+    <div class="row" role="group" aria-label="Choose a network" id="netB" style="margin-top:0"></div>
+    <div class="netbox"><svg id="net" role="img" aria-label="A network of six units and their links"></svg></div>
+    <div class="phi" aria-live="polite"><div><b id="phiV">0</b>toy integration score</div><div><b id="linkV">0</b>links</div><p id="phiTxt" style="margin:0;flex:1;min-width:14em;font-size:15px"></p></div>
+    <div class="row"><button class="btn" id="addL">Add a random link</button><button class="btn" id="cutL">Cut a random link</button></div>
+    <p class="note">Toy score = the fewest links you must cut to split the network into two parts that don’t talk (its weakest seam). Real Φ is far more complex and can’t be computed for a real brain; this shows only the core idea that integration lives in the whole.</p>
+  </div>
+</div></section>
+
+<section class="station" id="orch" aria-labelledby="oT"><div class="wrap st">
+  <div>
+    <div class="num">Step 6</div>
+    <h2 id="oT">Quantum consciousness: Orch-OR</h2>
+    <p><b>Orchestrated objective reduction</b> (Orch-OR) comes from mathematician Roger Penrose and anesthesiologist Stuart Hameroff. Penrose argues from Gödel’s incompleteness theorems that human understanding can “see” truths no algorithm can reach, so the mind can’t be just computation and needs new, non-computable physics.</p>
+    <p>Quantum basics: <b>superposition</b> (a particle in several states at once until it collapses) and <b>entanglement</b> (linked particles). Penrose’s <b>objective reduction</b>: superpositions collapse on their own because of instability in spacetime geometry, not because someone looks. Hameroff supplied the biology: <b>microtubules</b>, tiny tubes in the neuron’s skeleton. Superpositions in microtubules collapse, and the collapse is “orchestrated” by brain activity. Each collapse is a moment of experience.</p>
+  </div>
+  <div class="card">
+    <div class="score"><span class="h">Claim</span><span class="h">Status</span><span></span>
+      <span>Anesthetics act on microtubules to switch off consciousness</span><span class="pill m">Some support</span><span></span>
+      <span>Quantum states survive in a warm, wet brain</span><span class="pill n">Doubted</span><span></span>
+      <span>Direct proof of quantum effects in microtubules</span><span class="pill n">None yet</span><span></span>
+      <span>Consciousness needs non-computable physics</span><span class="pill m">Philosophical argument</span><span></span>
+    </div>
+    <div class="back"><b>2024 study:</b> rats given a microtubule-stabilizing drug took about a minute longer to lose consciousness under anesthetic gas (Khan, Wiest and colleagues, eNeuro). Suggestive, not proof.</div>
+    <div class="back"><b>2025 head-to-head:</b> rival camps agreed their predictions in advance, then the Cogitate Consortium tested 256 people with fMRI, MEG and intracranial EEG. IIT predicted sustained synchrony in the back of the brain: not found. GWT predicted prefrontal “ignition” when a stimulus vanished: mostly not found. Neither theory won (Nature, April 30, 2025).</div>
+    <p class="note">Discussion: does the hard problem need quantum physics? If consciousness isn’t computation, what does that mean for AI (Unit 13)? What would it take to prove a theory of consciousness wrong?</p>
+  </div>
+</div></section>
+
+<style>
+.tx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.tx .card h3{font-size:22px;margin:0 0 4px}
+.tx .who{font-size:14px;color:var(--c);font-weight:700}
+.tx p{font-size:15px;margin:8px 0}
+.vote{display:flex;gap:8px;flex-wrap:wrap}
+.vote button{flex:1 1 9em;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-size:15px}
+.vote button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--raise));font-weight:700}
+.tx .res{font-size:14px;color:var(--muted);margin-top:8px;min-height:1.2em}
+</style>
+<section class="station" id="thought" aria-labelledby="tT"><div class="wrap">
+  <div class="num">Step 7</div>
+  <h2 id="tT">Five thought experiments. Cast your vote.</h2>
+  <p>Philosophers use imagined cases to test intuitions about mind. Decide each one, then read what your answer commits you to.</p>
+  <div class="tx" id="tx"></div>
+</div></section>
+
+<style>
+.dmn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:12px}
+.feat div{padding:12px;border-radius:12px;background:var(--raise);font-size:14px;color:var(--muted)}
+.feat b{display:block;font-family:var(--f-display);font-size:17px;color:var(--fg)}
+input[type=range]{accent-color:var(--c);width:100%;height:32px}
+.selfbox{position:relative;height:190px;border-radius:14px;background:#0f131c;overflow:hidden}
+.selfbox svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<section class="station" id="mystic" aria-labelledby="mT"><div class="wrap st">
+  <div>
+    <div class="num">Step 8</div>
+    <h2 id="mT">Mystical states: consciousness without a self?</h2>
+    <p>Meditators, mystics and people on psilocybin describe the same core features. The neuroscience keeps pointing to one network: the <b>default mode network</b> (DMN), linking the medial prefrontal cortex and posterior cingulate cortex, busy when you think about yourself or daydream.</p>
+    <p>In ego-dissolving states DMN activity and connectivity drop, while connectivity across the rest of the brain rises (Carhart-Harris and colleagues, 2012 and 2014). Psychedelics act mainly on <b>5-HT2A serotonin receptors</b>. Thalamic–cortical changes may loosen how senses are bound into a self.</p>
+    <div class="back"><b>The big implication:</b> if awareness can continue while the self dissolves, the self is a construction of the brain, not the core of consciousness. Reports of “pure consciousness,” awareness with no content, push the same way. Mystical experiences also predict lasting gains in well-being.</div>
+  </div>
+  <div class="card">
+    <label for="dmnS" class="muted">Default mode network activity: <b id="dmnV" style="color:var(--fg)"></b></label>
+    <input type="range" id="dmnS" min="0" max="100" value="85">
+    <div class="selfbox"><svg id="self" role="img" aria-label="A figure whose outline dissolves into its surroundings as the slider lowers"></svg></div>
+    <p id="dmnTxt" aria-live="polite" style="font-size:15px;margin:10px 0 0"></p>
+    <div class="feat">
+      <div><b>Non-duality</b>Self and world merge into “oneness”</div>
+      <div><b>Ego dissolution</b>Usual sense of “me” fades; tied to DMN drops</div>
+      <div><b>Timeless, spaceless</b>Likely posterior parietal changes</div>
+      <div><b>Ineffable</b>Hard to put into words</div>
+    </div>
+    <p class="note">Altered states from the slides: REM sleep (vivid dreams, brain activity like waking), N1–N3 non-REM sleep (old stages 3 and 4 merged into N3 in 2007), meditation, hypnosis (heightened suggestibility) and flow (total absorption, time vanishes).</p>
+  </div>
+</div></section>
+
+<style>
+.lib{position:relative;height:320px}
+.lib svg{position:absolute;inset:0;width:100%;height:100%}
+.lib text{font-family:var(--f-body);font-size:14px}
+.debate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.debate div{padding:12px 14px;border-radius:12px;background:var(--raise);font-size:15px}
+.debate h3{font-size:18px;margin:0 0 6px}
+@media(max-width:600px){.debate{grid-template-columns:1fr}}
+</style>
+<section class="station" id="will" aria-labelledby="fT"><div class="wrap">
+  <div class="st">
+    <div>
+      <div class="num">Step 9</div>
+      <h2 id="fT">Does your brain decide before you do?</h2>
+      <p>In the 1980s Benjamin Libet had people flex a wrist whenever they felt like it and note, on a fast clock, when they felt the urge (“W”). EEG showed a slow build-up over motor areas, the <b>readiness potential</b> (RP), starting about 350 ms <i>before</i> W. In 2008 Chun Siong Soon, John-Dylan Haynes and colleagues used fMRI to predict a left/right button choice up to 10 seconds before people felt they chose, though only about 60% of the time.</p>
+      <p>Switch views to see the main readings of the same data.</p>
+    </div>
+    <div class="card">
+      <div class="row" role="group" aria-label="Choose an interpretation" id="libB" style="margin-top:0"></div>
+      <div class="lib"><svg id="libet" role="img" aria-label="Readiness potential over time before a movement"></svg></div>
+      <p id="libTxt" aria-live="polite" style="font-size:15px;margin:8px 0 0"></p>
+    </div>
+  </div>
+  <div class="debate">
+    <div><h3>Against free will</h3>Libet (1983); Soon et al. (2008); every neural event has a prior cause (determinism); cognitive biases show choices are shaped by things we don’t notice, then explained afterwards. Daniel Wegner (2002): the feeling of willing is the brain watching its own output.</div>
+    <div><h3>For free will</h3>The RP may be general readiness, not a decision; Schurger (2012) says it is random noise reaching a threshold. People can still cancel a movement after the RP starts, up to about 200 ms before (Schultze-Kraft et al., 2016): “free won’t.” Predictions are far from perfect. <b>Compatibilism</b>: acting on your own reasons <i>is</i> freedom, even in a determined brain. Robert Kane: small quantum indeterminacies could allow real choice.</div>
+  </div>
+  <p class="note">Practical stakes: if nobody chooses freely, what happens to blame, praise and the courts? Compatibilists say responsibility survives; the experience of choosing is real either way.</p>
+</div></section>
+
+<style>
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.qz .card p{margin:0 0 10px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-size:15px}
+.opt.ok{border-color:#5fe0a3;background:color-mix(in srgb,#5fe0a3 18%,var(--raise))}
+.opt.no{border-color:#ff8f8f;background:color-mix(in srgb,#ff8f8f 14%,var(--raise))}
+.why{font-size:14px;color:var(--muted);margin-top:8px}
+.qscore{font-family:var(--f-display);font-size:22px;margin:0 0 14px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.gl div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.gl b{font-family:var(--f-display);font-size:18px;display:block;margin-bottom:4px}
+.gl span{color:var(--muted);font-size:15px}
+footer{padding-block:28px 48px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
+</style>
+<section class="station" id="quiz" aria-labelledby="qzT"><div class="wrap">
+  <h2 id="qzT">Quiz yourself</h2>
+  <p class="qscore" id="qscore" aria-live="polite"></p>
+  <div class="qz" id="qz"></div>
+</div></section>
+
+<section class="station" id="words" aria-labelledby="glT"><div class="wrap">
+  <h2 id="glT">Glossary: what the letters stand for</h2>
+  <div class="gl">
+    <div><b>NCC: neural correlates of consciousness</b><span>The minimal brain activity enough for a particular experience. Francis Crick and Christof Koch made the search for it a research program around 1990.</span></div>
+    <div><b>GWT / GNW</b><span>Global Workspace Theory (Baars, 1988 book) and its brain version, the Global Neuronal Workspace (Dehaene and Changeux).</span></div>
+    <div><b>IIT and Φ</b><span>Integrated Information Theory (Tononi, 2004). Φ, the Greek letter phi, measures integrated information.</span></div>
+    <div><b>FOT, HOT, HOP</b><span>First-order theories; higher-order thought (Rosenthal); higher-order perception or “inner sense” (traced to John Locke).</span></div>
+    <div><b>PANIC</b><span>Michael Tye’s Poised, Abstract, Nonconceptual, Intentional Content: what makes a representation conscious on his view.</span></div>
+    <div><b>Orch-OR</b><span>Orchestrated objective reduction: Penrose (physics) plus Hameroff (microtubules), 1990s.</span></div>
+    <div><b>Qualia</b><span>Latin for “of what kind.” C. I. Lewis used it in 1929 for the raw feel of experience.</span></div>
+    <div><b>DMN: default mode network</b><span>Named by Marcus Raichle in 2001 because it is active by default, when you’re not doing a task.</span></div>
+    <div><b>RP: readiness potential</b><span>Bereitschaftspotential in German, found by Kornhuber and Deecke in 1965, years before Libet used it.</span></div>
+    <div><b>REM and N1–N3</b><span>Rapid eye movement sleep (described 1953 by Aserinsky and Kleitman) and the three non-REM stages.</span></div>
+    <div><b>1PP</b><span>First-person perspective: experience from the inside, as opposed to a third-person description.</span></div>
+    <div><b>Blindsight</b><span>Lawrence Weiskrantz’s 1970s term: after V1 damage, people “guess” correctly about things they say they can’t see.</span></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Built for Professor Freed’s students from his consciousness lecture. Sources cited in place: Siclari et al. 2017; Boly et al. 2017; Vanhaudenhuyse et al. 2010; Koubeissi et al. 2014; Mashour 2014; Dehaene and Changeux 2011; Carhart-Harris et al. 2012, 2014; Cogitate Consortium 2025; Khan, Wiest et al. 2024; Libet 1983; Soon et al. 2008; Schurger et al. 2012; Schultze-Kraft et al. 2016. The brain drawing is a simplified diagram. <a href="index.html" style="color:var(--muted)">← All units</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const press=(sel,el)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===el));
+
+/* ---------- consciousness dial ---------- */
+const R=['pfc','post','v1','thal','cla','mpfc','pcc','stem','cb'];
+const L=['fb','tf','tp','dmn'];
+const ST=[
+ {k:'awake',n:'Awake and alert',lvl:100,r:{pfc:.8,post:.85,v1:.8,thal:.85,cla:.7,mpfc:.6,pcc:.6,stem:.8,cb:.5},l:{fb:1,tf:1,tp:1,dmn:.6},f:['Front and back of the cortex are in constant two-way contact through the thalamus.','The brainstem keeps the cortex awake (arousal); the cortex supplies the contents of experience.'],s:'The baseline everything else is compared with.'},
+ {k:'rem',n:'REM sleep: dreaming',lvl:70,r:{pfc:.25,post:.85,v1:.5,thal:.7,cla:.5,mpfc:.3,pcc:.6,stem:.9,cb:.4},l:{fb:.3,tf:.4,tp:.9,dmn:.4},f:['Dreams are vivid experiences, so this counts as conscious, but the prefrontal cortex is quiet: little insight, no “wait, this is impossible.”','The <b>posterior hot zone</b> lights up during dream experiences, whether or not the dream is later remembered.'],s:'Siclari et al., 2017 (Nature Neuroscience)'},
+ {k:'n3',n:'Deep sleep (N3)',lvl:12,r:{pfc:.15,post:.15,v1:.15,thal:.25,cla:.2,mpfc:.15,pcc:.15,stem:.5,cb:.2},l:{fb:.08,tf:.15,tp:.15,dmn:.1},f:['Slow waves sweep the cortex. Neurons still fire, but areas stop sharing information.','Woken from N3, people usually report nothing at all.'],s:'Non-REM stage N3, formerly stages 3 and 4 (merged in 2007).'},
+ {k:'anes',n:'General anesthesia',lvl:5,r:{pfc:.2,post:.4,v1:.45,thal:.3,cla:.3,mpfc:.15,pcc:.15,stem:.4,cb:.3},l:{fb:.04,tf:.2,tp:.2,dmn:.08},f:['Local areas can still respond to input, so the cortex isn’t simply off.','What breaks is communication between front and back: synchronization falls and consciousness fades.'],s:'Mashour, 2014'},
+ {k:'veg',n:'Coma or vegetative state',lvl:4,r:{pfc:.1,post:.15,v1:.2,thal:.1,cla:.15,mpfc:.08,pcc:.08,stem:.45,cb:.3},l:{fb:.05,tf:.04,tp:.04,dmn:.04},f:['Thalamus–cortex circuits and the default mode network go quiet; recovery tends to come back with these links.','Thalamic deep brain stimulation can restore some awareness in minimally conscious patients.'],s:'Vanhaudenhuyse et al., 2010 (Brain); Schiff et al., 2007 (Nature)'},
+ {k:'locked',n:'Locked-in syndrome',lvl:95,r:{pfc:.8,post:.85,v1:.8,thal:.85,cla:.7,mpfc:.6,pcc:.6,stem:.15,cb:.4},l:{fb:1,tf:1,tp:1,dmn:.6},f:['Damage in the brainstem (pons) cuts the motor pathways, so the person can move only the eyes.','Thalamus and cortex stay active, and the person is fully conscious inside an unmoving body.'],s:'Why behaviour alone can’t tell us who is conscious.'},
+ {k:'cla',n:'Claustrum stimulated',lvl:8,r:{pfc:.4,post:.4,v1:.4,thal:.5,cla:1,mpfc:.3,pcc:.3,stem:.7,cb:.4},l:{fb:.1,tf:.2,tp:.2,dmn:.1},f:['The claustrum is a thin sheet of neurons wired to almost every cortical area: Crick and Koch called it a possible “conductor.”','Stimulating it in one epilepsy patient switched awareness off; stopping brought it back. Its exact role is still unknown.'],s:'Koubeissi et al., 2014 (Epilepsy and Behavior)'},
+ {k:'psy',n:'Psychedelic or mystical state',lvl:90,r:{pfc:.7,post:1,v1:.95,thal:.8,cla:.8,mpfc:.15,pcc:.15,stem:.7,cb:.5},l:{fb:1,tf:1,tp:1,dmn:.05},f:['The default mode network quiets, and its drop tracks ego dissolution, the feeling the self has melted.','Connections across the rest of the brain increase, blending inside and outside.'],s:'Carhart-Harris et al., 2012 (PNAS), 2014'},
+ {k:'blind',n:'Blindsight (V1 damaged)',lvl:60,r:{pfc:.7,post:.55,v1:0,thal:.8,cla:.6,mpfc:.5,pcc:.5,stem:.8,cb:.5},l:{fb:.8,tf:.9,tp:.6,dmn:.5},f:['With primary visual cortex (V1) destroyed, people say they see nothing on that side.','Yet they point to objects and sense motion there above chance, through routes that bypass V1. Vision without the experience of seeing.'],s:'Weiskrantz, 1970s onward'}];
+let cur=ST[0];
+$('#stBtns').innerHTML=ST.map((s,i)=>`<button class="chip stb" data-i="${i}" aria-pressed="${i===0}">${s.n.split(':')[0].split(' (')[0]}</button>`).join('');
+const setState=s=>{cur=s;
+  R.forEach(r=>{const e=$('#r-'+r);if(e){e.style.fillOpacity=(.08+s.r[r]*.75).toFixed(2)}});
+  L.forEach(l=>{const e=$('#l-'+l);e.style.strokeOpacity=(s.l[l]*.95).toFixed(2);e.style.strokeWidth=(1+s.l[l]*5).toFixed(1)});
+  $('#stName').textContent=s.n;$('#lvl').style.width=s.lvl+'%';$('#lvlT').textContent=s.lvl>=85?'Full':s.lvl>=50?'Partial':s.lvl>=10?'Minimal':'None';
+  $('#stFacts').innerHTML=s.f.map(x=>`<li>${x}</li>`).join('');$('#stSrc').textContent=s.s};
+document.querySelectorAll('.stb').forEach(b=>b.addEventListener('click',()=>{press('.stb',b);setState(ST[+b.dataset.i])}));
+setState(ST[0]);
+
+/* ---------- phenomenal vs access sort ---------- */
+const SORT=[['The redness of a sunset, as it looks to you','p','What it is like: phenomenal.'],['Being able to say “the light turned green” and step on the gas','a','Information used for report and action: access.'],['The throb of a headache','p','A raw feel. Note it isn’t about anything, so it lacks intentionality.'],['A self-driving car braking for a red light','a','Information drives behaviour. Whether anything is felt is exactly the open question.'],['A blindsight patient pointing correctly at a light they say they can’t see','a','Access without phenomenal experience: the clearest real-life case of the split.'],['The taste of coffee you can’t put into words','p','Felt but hard to report: phenomenal.']];
+$('#sort').innerHTML=SORT.map((s,i)=>`<div class="sitem" id="si${i}"><span>${s[0]}</span><span class="bs"><button data-i="${i}" data-a="p">Phenomenal</button><button data-i="${i}" data-a="a">Access</button></span><span class="why" aria-live="polite"></span></div>`).join('');
+document.querySelectorAll('#sort button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,s=SORT[i],el=$('#si'+i);const ok=b.dataset.a===s[1];el.classList.remove('ok','no');el.classList.add(ok?'ok':'no');el.querySelector('.why').textContent=(ok?'Yes. ':'Not quite. ')+s[2]}));
+
+/* ---------- hard problem ---------- */
+const VIEWS={hard:['The hard problem','David Chalmers: we can explain every function of the brain and still be left asking why it is accompanied by experience. Solvable in principle, but it may need a new basic ingredient, the way physics added charge.'],imp:['The impossible problem','“Mysterians” such as Colin McGinn: a human brain may be the wrong kind of tool to understand itself, as a dog can’t grasp calculus. Leibniz’s mill suggests the problem is very old.'],no:['No problem','Illusionists such as Daniel Dennett and Keith Frankish: there is no extra “feel” to explain. The brain represents itself as having inner qualia, and that representation is what needs explaining. AI may help test this (Unit 13).']};
+const ANS=[['Complexity','Consciousness appears when neurons fire in patterns of enough complexity. Critics: complex weather systems aren’t conscious, so which complexity counts?'],['Information','Consciousness is information as it is integrated and processed: the route IIT takes (Step 5).'],['Illusion','Experience doesn’t exist the way it seems to; the brain tells itself a story about having it.'],['Panpsychism','Experience is a basic feature of all matter, so even particles have a trace of it. Brains just organise it. Problem: how do tiny minds combine into one?'],['Quantum effects','Consciousness comes from quantum events inside neurons, in microtubules: Orch-OR (Step 6).']];
+const setView=v=>{$('#viewP').innerHTML=`<h3>${VIEWS[v][0]}</h3>${VIEWS[v][1]}`};
+document.querySelectorAll('.view').forEach(b=>b.addEventListener('click',()=>{press('.view',b);setView(b.dataset.v)}));
+$('#ansB').innerHTML=ANS.map((a,i)=>`<button class="ab" data-i="${i}" aria-pressed="${i===0}">${a[0]}</button>`).join('');
+const setAns=i=>{$('#ansP').innerHTML=`<h3>${ANS[i][0]}</h3>${ANS[i][1]}`};
+document.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',()=>{press('.ab',b);setAns(+b.dataset.i)}));
+setView('hard');setAns(0);
+
+/* ---------- global workspace ---------- */
+const MODS=['Memory','Language','Emotion','Planning','Movement'];
+const PROC=[['A red flower',['Seen these before, by the pond','“That’s a poppy”','Delight','Take a photo','Reach for your phone']],['Birdsong',['Same song as yesterday','“A robin?”','Calm','Look up to find it','Turn your head']],['Wind on your skin',['Like the beach last summer','“It’s getting cold”','Slight unease','Zip your jacket','Hands to zipper']],['The path under your feet',['This path loops back','“Watch the roots”','Mild focus','Step over the root','Lift your foot higher']],['Your heartbeat',['You skipped lunch','“Am I nervous?”','Worry','Slow down','Breathe out slowly']],['A friend’s name',['You owe her a call','“Maya!”','Warmth','Text her tonight','Pull out your phone']]];
+let onS=0;
+$('#procs').innerHTML=PROC.map((p,i)=>`<button class="proc" data-i="${i}" aria-pressed="${i===0}">${p[0]}</button>`).join('');
+const setStage=i=>{onS=i;$('#onStage').textContent=PROC[i][0];$('#aud').innerHTML=MODS.map((m,j)=>`<div class="mod lit"><b>${m}</b>${PROC[i][1][j]}</div>`).join('')};
+document.querySelectorAll('.proc').forEach(b=>b.addEventListener('click',()=>{press('.proc',b);setStage(+b.dataset.i)}));
+setStage(0);
+
+/* ---------- FOT vs HOT ---------- */
+const SC=[{n:'Seeing a red apple',fo:'Visual cortex represents a red, round apple',ho:'“I am seeing a red apple”',def:true,note:'The classic example: on HOT you see red consciously only when you’re aware you’re seeing it; FOT says the seeing is enough.'},{n:'Reading, mind wandering',fo:'Your eyes and language areas process the words on the page',ho:'“I am reading this page”',def:false,note:'You reach the bottom of the page and remember nothing. HOT explains this well: first-order processing happened, but no higher-order state made it conscious.'},{n:'Solving a math problem',fo:'You carry out the calculation steps',ho:'“I’m solving this correctly”',def:true,note:'From the slides: the moment you realise “I’m getting this” is, on HOT, when the problem-solving becomes conscious.'},{n:'A baby seeing its mother',fo:'Visual system represents the mother’s face',ho:'“I am seeing Mom”',def:false,note:'A key objection to HOT: infants and many animals may lack thoughts about their own thoughts. Is a baby then not conscious of its mother’s face? FOT says it is.'}];
+let sc=0,hoOn=SC[0].def;
+$('#scen').innerHTML=SC.map((s,i)=>`<button class="chip scb" data-i="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('');
+const drawHO=()=>{const s=SC[sc];$('#foTxt').textContent=s.fo;$('#hoTxt').textContent=hoOn?s.ho:'(none)';$('#hoBox').classList.toggle('off',!hoOn);$('#hoSw').setAttribute('aria-checked',hoOn);
+  $('#vFo').innerHTML='<span class="yes">Conscious</span>';$('#vHo').innerHTML=hoOn?'<span class="yes">Conscious</span>':'<span class="nope">Not conscious</span>';$('#scNote').textContent=s.note};
+document.querySelectorAll('.scb').forEach(b=>b.addEventListener('click',()=>{press('.scb',b);sc=+b.dataset.i;hoOn=SC[sc].def;drawHO()}));
+$('#hoSw').addEventListener('click',()=>{hoOn=!hoOn;drawHO()});
+drawHO();
+
+/* ---------- IIT toy ---------- */
+const N=6;let E=new Set();const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const PRE={camera:{n:'Camera (pixels)',e:[]},chain:{n:'Chain',e:[[0,1],[1,2],[2,3],[3,4],[4,5]]},islands:{n:'Two islands',e:[[0,1],[1,2],[0,2],[3,4],[4,5],[3,5]]},brain:{n:'Brain-like',e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3],[1,4],[2,5],[0,2],[3,5],[1,3]]}};
+let pre='brain';
+$('#netB').innerHTML=Object.entries(PRE).map(([k,v])=>`<button class="chip nb" data-k="${k}" aria-pressed="${k===pre}">${v.n}</button>`).join('');
+const minCut=()=>{let best=Infinity;for(let m=1;m<(1<<(N-1));m++){let c=0;E.forEach(k=>{const [a,b]=k.split('-').map(Number);if(((m>>a)&1)!==((m>>b)&1))c++});best=Math.min(best,c)}return best};
+const net=$('#net');
+const drawNet=()=>{const W=net.clientWidth,H=net.clientHeight;if(!W)return;const cx=W/2,cy=H/2,r=Math.min(W,H)*.36;const P=[...Array(N)].map((_,i)=>[cx+r*Math.cos(i/N*2*Math.PI-Math.PI/2),cy+r*Math.sin(i/N*2*Math.PI-Math.PI/2)]);
+  let s='';E.forEach(k=>{const [a,b]=k.split('-').map(Number);s+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="var(--c)" stroke-width="3" stroke-opacity=".75"/>`});
+  P.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="17" fill="#1a2030" stroke="${pre==='camera'?'#8ea3c4':'var(--c)'}" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="var(--fg)" style="font-size:14px;font-family:var(--f-body)">${i+1}</text>`});
+  net.innerHTML=s;
+  const phi=E.size?minCut():0;$('#phiV').textContent=phi;$('#linkV').textContent=E.size;
+  $('#phiTxt').textContent=phi===0?'Some part works on its own. Cut there and nothing is lost: on IIT, no unified experience.':phi===1?'Integrated, but one cut splits it: a fragile whole.':`To split it you must cut ${phi} links: the whole carries information the parts don’t.`};
+const setPre=k=>{pre=k;E=new Set(PRE[k].e.map(([a,b])=>key(a,b)));drawNet()};
+document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>{press('.nb',b);setPre(b.dataset.k)}));
+$('#addL').addEventListener('click',()=>{const free=[];for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)if(!E.has(key(a,b)))free.push(key(a,b));if(free.length){E.add(free[Math.floor(Math.random()*free.length)]);pre='custom';press('.nb',null);drawNet()}});
+$('#cutL').addEventListener('click',()=>{const all=[...E];if(all.length){E.delete(all[Math.floor(Math.random()*all.length)]);pre='custom';press('.nb',null);drawNet()}});
+const roNet=new ResizeObserver(drawNet);roNet.observe(net);setPre('brain');
+
+/* ---------- thought experiments ---------- */
+const TX=[{t:'Philosophical zombies',w:'David Chalmers',p:'Picture someone identical to you atom for atom, behaving exactly like you, but with no inner experience at all. Is that even possible?',o:[['Conceivable','Then experience seems to be something extra beyond the physical facts, a point for dualism.'],['Not really','You side with physicalists: duplicate the physics and you duplicate the experience.']]},{t:'The teleporter',w:'Derek Parfit',p:'A machine scans you, destroys you and builds an exact copy on Mars. Does the person on Mars go on being you?',o:[['It’s me','Identity lies in psychological continuity (memories, personality), not in the matter. Compare the Ship of Theseus.'],['I died','Identity needs an unbroken physical or conscious stream; the copy is a new person who only thinks it is you.']]},{t:'Brain in a vat',w:'Hilary Putnam',p:'Your brain floats in a vat while a computer feeds it a perfect simulated world. Could you ever tell?',o:[['No way to tell','All experience is the brain’s construction, a point echoed by predictive processing. Certainty about the outside world may be out of reach.'],['I could tell','Putnam argued a vat-brain’s words couldn’t refer to real vats, so the scenario undercuts itself.']]},{t:'The Chinese Room',w:'John Searle',p:'You sit in a room following a rulebook to answer Chinese notes perfectly, without understanding a word. Does the room understand Chinese?',o:[['No understanding','Searle: symbol-shuffling is not understanding, so neither is computation alone, including large language models (Unit 13).'],['The system understands','The “systems reply”: you don’t understand, but you plus the rulebook and room do, as a neuron doesn’t understand but a brain does.']]},{t:'Mary’s room',w:'Frank Jackson, 1982',p:'Mary knows every physical fact about colour vision but has lived in a black-and-white room. She walks out and sees a red tomato. Does she learn something new?',o:[['She learns something','Then experience holds facts the physical facts leave out (qualia). Jackson’s original point, though he later changed his mind.'],['Nothing new','She gains a new ability or way of knowing, not a new fact (the ability reply). Physicalism survives.']]}];
+$('#tx').innerHTML=TX.map((t,i)=>`<div class="card"><div class="who">${t.w}</div><h3>${t.t}</h3><p>${t.p}</p><div class="vote" role="group" aria-label="Your answer">${t.o.map((o,j)=>`<button class="txb" data-i="${i}" data-j="${j}" aria-pressed="false">${o[0]}</button>`).join('')}</div><div class="res" id="tr${i}" aria-live="polite"></div></div>`).join('');
+document.querySelectorAll('.txb').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,j=+b.dataset.j;document.querySelectorAll(`.txb[data-i="${i}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tr'+i).textContent=TX[i].o[j][1]}));
+
+/* ---------- DMN slider ---------- */
+const selfSvg=$('#self');let dots=null;
+const drawSelf=()=>{const v=+$('#dmnS').value/100;const W=selfSvg.clientWidth,H=selfSvg.clientHeight;if(!W)return;
+  if(!dots||dots.W!==W){let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;dots={W,p:[...Array(140)].map(()=>{const t=rnd()*Math.PI*2,u=rnd();const inHead=u<.35;const cx=W/2,cy=H*.33;let x,y;if(inHead){x=cx+Math.cos(t)*22*Math.sqrt(rnd());y=cy+Math.sin(t)*22*Math.sqrt(rnd())}else{x=cx+(rnd()-.5)*70;y=H*.5+rnd()*H*.42}return[x,y,rnd()*W,rnd()*H]})}}
+  const m=1-v;let s=`<rect width="${W}" height="${H}" fill="#0f131c"/>`;
+  dots.p.forEach(([x,y,fx,fy])=>{const px=x+(fx-x)*m*m,py=y+(fy-y)*m*m;s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="var(--c)" fill-opacity="${(.4+.6*v).toFixed(2)}"/>`});
+  if(v>.5)s+=`<ellipse cx="${W/2}" cy="${H*.33}" rx="26" ry="26" fill="none" stroke="var(--fg)" stroke-opacity="${(v-.5)*1.6}" stroke-width="2"/><rect x="${W/2-40}" y="${H*.48}" width="80" height="${H*.46}" rx="30" fill="none" stroke="var(--fg)" stroke-opacity="${(v-.5)*1.6}" stroke-width="2"/>`;
+  selfSvg.innerHTML=s;
+  $('#dmnV').textContent=v>.7?'high':v>.35?'reduced':'very low';
+  $('#dmnTxt').textContent=v>.7?'Ordinary waking: a sharp line between “me” and “world,” with plenty of self-talk, planning and replaying.':v>.35?'Deep meditation or a low psychedelic dose: the edges of the self soften, and the mind wanders less.':'Ego dissolution: no felt boundary, a sense of oneness. Awareness continues; the self is what has gone.'};
+$('#dmnS').addEventListener('input',drawSelf);const roSelf=new ResizeObserver(drawSelf);roSelf.observe(selfSvg);
+
+/* ---------- Libet ---------- */
+const LV={libet:['Libet: brain first','The readiness potential starts building around −550 ms. People report the urge (W) at about −200 ms, so the brain was preparing about 350 ms before “you” decided.'],schurger:['Schurger: random drift','Schurger (2012): background activity drifts up and down at random. A movement happens when a drift crosses a threshold. Average many trials lined up at the movement and a smooth ramp appears, even though no decision was made early.'],veto:['Free won’t','Even after the ramp begins, people can still cancel, up to about 200 ms before movement (Schultze-Kraft et al., 2016). Consciousness may not start actions but may still be able to stop them.']};
+let lv='libet';
+$('#libB').innerHTML=Object.entries(LV).map(([k,v])=>`<button class="chip lvb" data-k="${k}" aria-pressed="${k===lv}">${v[0]}</button>`).join('');
+const lib=$('#libet');
+const drawLib=()=>{const W=lib.clientWidth,H=lib.clientHeight;if(!W)return;const ml=16,mr=16,mt=20,mb=44;const X=t=>ml+(t+1000)/1200*(W-ml-mr),Y=v=>mt+(1-v)*(H-mt-mb);
+  let s=`<line x1="${ml}" y1="${Y(0)}" x2="${W-mr}" y2="${Y(0)}" stroke="#3a4560"/>`;
+  [-1000,-500,0].forEach(t=>{s+=`<text x="${X(t)}" y="${H-24}" text-anchor="${t===-1000?'start':t===0?'end':'middle'}" fill="var(--muted)">${t===0?'0':t+' ms'}</text><line x1="${X(t)}" y1="${Y(0)}" x2="${X(t)}" y2="${Y(0)+5}" stroke="#3a4560"/>`});
+  s+=`<text x="${X(-450)}" y="${H-6}" text-anchor="middle" fill="var(--faint)" style="font-size:13px">time before movement</text>`;
+  if(lv==='schurger'){let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const th=.82;
+    for(let k=0;k<6;k++){let v=.1,pts=[];for(let t=-1000;t<=0;t+=10){v+= .0045+(rnd()-.5)*.06;v=Math.max(0,v*.996);pts.push([t,v])}const sc=th/Math.max(pts[pts.length-1][1],.05);pts=pts.map(([t,v])=>[t,Math.min(1,v*sc)]);s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--back)" stroke-opacity=".55" stroke-width="2"/>`}
+    s+=`<line x1="${ml}" y1="${Y(th)}" x2="${W-mr}" y2="${Y(th)}" stroke="#ff8f8f" stroke-dasharray="5 5"/><text x="${ml+4}" y="${Y(th)-6}" fill="#ffb3b3">threshold</text>`}
+  else{const rp=t=>t<-550?0:Math.pow((t+550)/550,1.8)*.85;const pts=[];for(let t=-1000;t<=0;t+=10)pts.push([t,rp(t)]);
+    if(lv==='veto')s+=`<rect x="${X(-550)}" y="${mt}" width="${X(-200)-X(-550)}" height="${Y(0)-mt}" fill="#5fe0a3" fill-opacity=".12"/><text x="${(X(-550)+X(-200))/2}" y="${mt+16}" text-anchor="middle" fill="#9af0c8">can still cancel</text>`;
+    s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--c)" stroke-width="4"/>`;
+    s+=`<circle cx="${X(-550)}" cy="${Y(0)}" r="6" fill="var(--c)"/><text x="${X(-550)}" y="${Y(0)-12}" text-anchor="middle" fill="var(--fg)">RP starts</text>`}
+  s+=`<line x1="${X(-200)}" y1="${mt}" x2="${X(-200)}" y2="${Y(0)}" stroke="var(--chalk)" stroke-dasharray="4 4"/><text x="${X(-200)-6}" y="${Y(.55)}" text-anchor="end" fill="var(--chalk)">W: “I decide”</text>`;
+  s+=`<line x1="${X(0)}" y1="${mt}" x2="${X(0)}" y2="${Y(0)}" stroke="#fff"/><text x="${X(0)-6}" y="${mt+14}" text-anchor="end" fill="#fff">move</text>`;
+  lib.innerHTML=s.replace(/<text /g,'<text style="font-size:14px;font-family:var(--f-body);paint-order:stroke;stroke:#11151e;stroke-width:4px" ');$('#libTxt').textContent=LV[lv][1]};
+document.querySelectorAll('.lvb').forEach(b=>b.addEventListener('click',()=>{press('.lvb',b);lv=b.dataset.k;drawLib()}));
+const roLib=new ResizeObserver(drawLib);roLib.observe(lib);
+
+/* ---------- quiz ---------- */
+const QZ=[['Who named the “hard problem” of consciousness?',['Daniel Dennett','David Chalmers','Giulio Tononi','Bernard Baars'],1,'Chalmers, in 1994 (published 1995). Leibniz’s mill raised the same worry in 1714.'],
+['In Global Workspace Theory, what decides what gets onto the “stage”?',['The cerebellum','Attention','Microtubules','The default mode network'],1,'Attention is the spotlight; what’s on stage is broadcast to the rest of the brain.'],
+['On a higher-order theory, why can you read a page and take in nothing?',['Your visual cortex was off','No higher-order state represented the reading','Φ dropped to zero','The readiness potential was missing'],1,'First-order processing happened, but without a higher-order thought it stayed unconscious.'],
+['Why does IIT say a digital camera isn’t conscious?',['Too few pixels','Its parts don’t integrate information as a whole','It lacks a prefrontal cortex','It can’t report'],1,'Each pixel works alone, so the whole adds nothing to the parts: low Φ.'],
+['During REM dreaming, which area stays active and tracks dream experience?',['Prefrontal cortex','Posterior hot zone','Cerebellum','Claustrum'],1,'Siclari et al. (2017): posterior cortex activity tracks dreaming even while the prefrontal cortex is quiet.'],
+['What do psychedelic ego-dissolution states show in the default mode network?',['More activity','Less activity and connectivity','No change','It moves to the cerebellum'],1,'DMN activity drops while connectivity across the rest of the brain rises.'],
+['Libet found the readiness potential starts roughly how long before people report deciding?',['10 seconds','350 ms','5 ms','2 minutes'],1,'About 350 ms. The 10-second figure is Soon et al.’s fMRI prediction, which was right only about 60% of the time.'],
+['Which reply says the Chinese Room as a whole understands Chinese?',['The systems reply','Mary’s room','The zombie argument','Free won’t'],0,'You don’t understand, but the whole system (you plus rulebook) might, as a neuron doesn’t understand but a brain does.']];
+const qs={};
+$('#qz').innerHTML=QZ.map((q,i)=>`<div class="card"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="why" id="why${i}" aria-live="polite"></div></div>`).join('');
+const drawScore=()=>{const n=Object.keys(qs).length,r=Object.values(qs).filter(Boolean).length;$('#qscore').textContent=n?`${r} of ${n} right so far (${QZ.length} questions)`:`${QZ.length} questions. Answer before you scroll back up.`};
+document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.q,j=+b.dataset.o,q=QZ[i];if(i in qs)return;qs[i]=j===q[2];
+  document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>{if(+x.dataset.o===q[2])x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  $('#why'+i).textContent=(j===q[2]?'Right. ':'Not quite. ')+q[3];drawScore()}));
+drawScore();
+}
+</script>
+</body>
+</html>
