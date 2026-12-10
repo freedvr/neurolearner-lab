@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI and the Brain: How a Neural Network Learns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: scrolling lesson. Top: the network lab (diagram left, step controls right). Then the foggy hill, then the brain link. */
+:root{
+  color-scheme: dark;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#0b0e14; --bg-2:#141a27; --panel:#11151e; --raise:#1a2030; --line:#283044;
+  --fg:#eceef4; --muted:#a3abbc; --faint:#949cae; --chalk:#f4d27a;
+  --pos:#7ad7ff; --neg:#ffb547; --err:#ff6f7d; --ok:#5fe0a3; --c:#9d8cff;
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 80% 50% at 20% 0%,var(--bg-2) 0%,var(--bg) 70%) fixed,var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:100;background:#ffd166;color:#16130a;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+.home-link{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.home-link:hover{color:var(--fg)}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5vw,50px);line-height:1.02;letter-spacing:-.02em;margin:8px 0 10px;max-width:20ch}
+h1 em{font-style:normal;color:var(--chalk)}
+h2{font-family:var(--f-display);font-weight:800;font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:18px;max-width:64ch;margin:0}
+section{margin-top:36px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+#net{width:100%;height:auto;display:block}
+.example{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.pet{font-size:34px;line-height:1}
+.example b{font-family:var(--f-display);font-size:18px}
+.mini{font-size:13.5px;color:var(--muted)}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pick button{border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+.pick button[aria-pressed="true"]{border-color:var(--chalk);background:color-mix(in srgb,var(--chalk) 22%,var(--raise));font-weight:700}
+
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:12px;padding:10px 12px;cursor:pointer}
+.step:hover{border-color:var(--muted)}
+.step[aria-current="step"]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,var(--raise))}
+.step.done{opacity:.7}
+.step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;background:var(--sc);color:#0b0e14;font-weight:700}
+.step b{display:block;font-family:var(--f-display);font-size:16px}
+.step span{font-size:13.5px;color:var(--muted)}
+.explain{margin-top:12px;border-left:3px solid var(--chalk);padding:8px 12px;background:rgba(244,210,122,.07);border-radius:0 10px 10px 0;font-size:15px;min-height:72px}
+.explain b{color:var(--chalk)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--raise);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--chalk);color:#16130a;border-color:var(--chalk)}
+
+.meter{margin-top:10px}
+.meter .bar{height:12px;border-radius:6px;background:#1c2232;position:relative;overflow:hidden;border:1px solid var(--line)}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--err);width:0;transition:width .4s}
+.meter .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+
+.train{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.train{grid-template-columns:1fr}}
+canvas{width:100%;display:block;border-radius:12px;background:#0d111a;border:1px solid var(--line)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-variant-numeric:tabular-nums}
+.stat .v{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1}
+.stat .k{font-size:12.5px;color:var(--faint);font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+label.sl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-top:10px}
+label.sl input{flex:1}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:14px}
+.grid3 .card h3{font-family:var(--f-display);font-size:18px;margin:0 0 4px}
+.grid3 .card p{margin:0;color:var(--muted);font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+footer{margin-top:44px;color:var(--faint);font-size:12.5px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the lesson</a>
+<main class="wrap" id="main" tabindex="-1">
+  <a class="home-link" href="index.html">← Neuroscience 101</a>
+  <div class="eyebrow" style="margin-top:14px">Unit 15 · AI and the Brain</div>
+  <h1>How a neural network <em>learns</em></h1>
+  <p class="lead">Guess, check, blame, adjust. Step through one round of learning on a tiny network, then train it hundreds of times and watch the error fall. Nobody programs the rule; the network finds it.</p>
+
+  <!-- THE NETWORK LAB -->
+  <section aria-labelledby="labT">
+    <h2 id="labT">The network lab: cat or dog?</h2>
+    <p class="mini" style="margin:0;max-width:70ch">This network looks at two features of an animal (how pointy its ears are, how long its snout is) and guesses “cat.” It starts with random <b>weights</b>: the strengths of its connections, like synapses. Press the four steps in order.</p>
+    <div class="lab">
+      <div class="card">
+        <div class="example" aria-live="polite">
+          <span class="pet" id="petIcon" aria-hidden="true">🐱</span>
+          <div><b id="petName">Animal</b><div class="mini" id="petFeat"></div></div>
+        </div>
+        <div class="pick" role="group" aria-label="Choose the animal to learn from" id="pick"></div>
+        <svg id="net" viewBox="0 0 640 380" role="img" aria-labelledby="netDesc">
+          <desc id="netDesc">A network with 2 inputs, 4 hidden neurons and 1 output. The step panel describes every change in text.</desc>
+        </svg>
+        <div class="legend">
+          <span><i style="background:var(--pos)"></i>positive weight</span>
+          <span><i style="background:var(--neg)"></i>negative weight</span>
+          <span><i style="background:var(--err)"></i>blame (backprop)</span>
+          <span>line thickness = strength</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="steps" role="group" aria-label="The four steps of learning">
+          <button class="step" id="s1" style="--sc:#7ad7ff"><span class="n">1</span><div><b>Forward pass (guess)</b><span>Inputs flow through the layers and a guess comes out</span></div></button>
+          <button class="step" id="s2" style="--sc:#ff6f7d"><span class="n">2</span><div><b>Loss (check)</b><span>Compare the guess to the right answer. The gap is the error</span></div></button>
+          <button class="step" id="s3" style="--sc:#ff9f1c"><span class="n">3</span><div><b>Backpropagation (blame)</b><span>Work backward: how much did each connection cause the error?</span></div></button>
+          <button class="step" id="s4" style="--sc:#5fe0a3"><span class="n">4</span><div><b>Gradient descent (adjust)</b><span>Nudge every weight a tiny bit to shrink the error</span></div></button>
+        </div>
+        <div class="meter" aria-hidden="true">
+          <div class="bar"><div class="fill" id="errFill"></div></div>
+          <div class="lbl"><span>error on this animal</span><span id="errTxt">–</span></div>
+        </div>
+        <div class="explain" id="explain" aria-live="polite">Press <b>1. Forward pass</b> to make the network guess.</div>
+        <div class="row">
+          <button class="btn primary" id="runAll">Run all 4 steps ▶</button>
+          <button class="btn" id="again">Same animal again</button>
+          <button class="btn" id="newWeights">New random weights</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINING -->
+  <section aria-labelledby="trainT">
+    <h2 id="trainT">Now repeat it: training</h2>
+    <p class="mini" style="margin:0;max-width:70ch">Real networks repeat those four steps millions of times over thousands of examples. Here the network learns from all 8 animals at once. Watch the error curve drop and the decision map sharpen.</p>
+    <div class="train" style="margin-top:14px">
+      <div class="card">
+        <div class="eyebrow" style="color:var(--faint)">Average error over time</div>
+        <canvas id="lossC" width="520" height="260" aria-label="Line chart of average error as training goes on"></canvas>
+        <div class="stats">
+          <div class="stat"><div class="v" id="epochs">0</div><div class="k">training rounds</div></div>
+          <div class="stat"><div class="v" id="avgLoss">–</div><div class="k">avg error</div></div>
+          <div class="stat"><div class="v" id="acc">–</div><div class="k">correct</div></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="t1">Train 1 round</button>
+          <button class="btn primary" id="t100">Train 200 rounds ▶</button>
+          <button class="btn" id="treset">Start over</button>
+        </div>
+        <label class="sl">Learning rate (step size) <input type="range" id="lr" min="0.05" max="3" step="0.05" value="0.8"><span id="lrv">0.8</span></label>
+        <p class="mini" style="margin:6px 0 0">Too small: learning crawls. Too big: it overshoots and bounces around. Try both.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="color:var(--faint)">What the network believes</div>
+        <canvas id="mapC" width="520" height="260" aria-label="Map of the network's guesses: cat region versus dog region, with the 8 animals plotted"></canvas>
+        <p class="mini" style="margin:10px 0 0">Every point on the map is a possible animal. <span style="color:#ff9ec0">Pink</span> = the network says cat, <span style="color:#7ad7ff">blue</span> = dog. The dots are the 8 real animals. Before training the map is mush; after, a clean border appears that nobody drew by hand.</p>
+        <p class="mini" id="mapTxt" style="margin:6px 0 0"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HILL IN FOG -->
+  <section aria-labelledby="hillT">
+    <h2 id="hillT">Walking down a hill in fog</h2>
+    <p class="mini" style="margin:0;max-width:70ch">Gradient descent can't see the whole landscape. It only feels the slope right under its feet, takes a step downhill, and feels again. The height is the error; the floor is the best weight.</p>
+    <div class="card" style="margin-top:14px">
+      <canvas id="hillC" width="1040" height="300" aria-label="A hilly error curve with a hiker; only the area near the hiker is visible"></canvas>
+      <div class="row">
+        <button class="btn primary" id="hStep">Feel the slope, take a step</button>
+        <button class="btn" id="hRun">Keep walking ▶</button>
+        <button class="btn" id="hDrop">Drop the hiker somewhere new</button>
+        <button class="btn" id="hFog" aria-pressed="true">Lift the fog</button>
+      </div>
+      <label class="sl">Step size <input type="range" id="hlr" min="0.02" max="1.2" step="0.02" value="0.25"><span id="hlrv">0.25</span></label>
+      <p class="mini" id="hillTxt" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- BRAIN LINK -->
+  <section aria-labelledby="brainT">
+    <h2 id="brainT">Brain link</h2>
+    <div class="grid3">
+      <div class="card"><h3>Your brain learns from errors too</h3><p>Dopamine neurons fire more when things turn out better than expected and dip when they turn out worse: a <b>prediction error</b> signal, like step 2. Synapses that helped get strengthened.</p></div>
+      <div class="card"><h3>But probably not backprop</h3><p>Exact backpropagation needs to send precise error signals backward along every connection. Real neurons don't seem to do that, so the brain likely uses its own, more local tricks. How it solves “who gets the blame” is still an open question.</p></div>
+      <div class="card"><h3>Why the names?</h3><p><b>Gradient</b> = the slope of a hill (Latin <i>gradus</i>, “step”). <b>Descent</b> = going down it. <b>Backpropagation</b> = propagating the error backward through the layers, popularized by Rumelhart, Hinton and Williams in 1986.</p></div>
+    </div>
+  </section>
+
+  <footer>Built for Professor Freed’s students. The demo is a real neural network running in your browser: 2 inputs, 4 hidden neurons, 1 output, sigmoid activations, cross-entropy error. Animal features are made up for teaching.</footer>
+</main>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const sig = z => 1/(1+Math.exp(-z));
+
+// ---------- data: [pointy ears, long snout], label 1 = cat ----------
+const ANIMALS = [
+  {name:'Tabby', icon:'🐱', x:[0.90,0.20], y:1},
+  {name:'Siamese', icon:'🐱', x:[0.80,0.35], y:1},
+  {name:'Lynx kitten', icon:'🐱', x:[0.95,0.45], y:1},
+  {name:'Persian', icon:'🐱', x:[0.55,0.10], y:1},
+  {name:'Beagle', icon:'🐶', x:[0.15,0.60], y:0},
+  {name:'Collie', icon:'🐶', x:[0.45,0.90], y:0},
+  {name:'Husky', icon:'🐶', x:[0.80,0.70], y:0},
+  {name:'Pug', icon:'🐶', x:[0.30,0.15], y:0},
+];
+const H = 4;
+let W1, b1, W2, b2; // W1[h][i], W2[h]
+function rnd(){ return (Math.random()*2-1)*1.2; }
+function initWeights(){
+  W1 = Array.from({length:H},()=>[rnd(),rnd()]);
+  b1 = Array.from({length:H},()=>rnd()*0.5);
+  W2 = Array.from({length:H},()=>rnd());
+  b2 = 0;
+}
+function forward(x){
+  const h = W1.map((w,j)=>sig(w[0]*x[0]+w[1]*x[1]+b1[j]));
+  const o = sig(h.reduce((s,v,j)=>s+v*W2[j],b2));
+  return {h,o};
+}
+function lossOf(o,y){ const e=1e-7; return -(y*Math.log(o+e)+(1-y)*Math.log(1-o+e)); }
+function grads(x,y){
+  const {h,o} = forward(x);
+  const dOut = o - y;                 // dL/dz_out for sigmoid + cross-entropy
+  const gW2 = h.map(v=>dOut*v), gb2 = dOut;
+  const dH = h.map((v,j)=>dOut*W2[j]*v*(1-v));
+  const gW1 = dH.map(d=>[d*x[0], d*x[1]]), gb1 = dH.slice();
+  return {h,o,dOut,gW2,gb2,gW1,gb1,dH};
+}
+function apply(g, lr){
+  for(let j=0;j<H;j++){
+    W2[j]-=lr*g.gW2[j]; b1[j]-=lr*g.gb1[j];
+    W1[j][0]-=lr*g.gW1[j][0]; W1[j][1]-=lr*g.gW1[j][1];
+  }
+  b2-=lr*g.gb2;
+}
+
+// ---------- SVG network ----------
+const svg = $('net'), NS='http://www.w3.org/2000/svg';
+const POS = {in:[[90,130],[90,250]], hid:[[320,60],[320,150],[320,240],[320,330]], out:[[540,190]]};
+let edges1=[], edges2=[], nodes={};
+function el(t,a,p=svg){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; }
+function buildSVG(){
+  const g = el('g',{});
+  edges1=[];edges2=[];
+  for(let j=0;j<H;j++) for(let i=0;i<2;i++){
+    const [x1,y1]=POS.in[i],[x2,y2]=POS.hid[j];
+    edges1.push({j,i,base:el('line',{x1,y1,x2,y2},g),glow:el('line',{x1,y1,x2,y2,stroke:'#ff6f7d','stroke-linecap':'round',opacity:0},g)});
+  }
+  for(let j=0;j<H;j++){
+    const [x1,y1]=POS.hid[j],[x2,y2]=POS.out[0];
+    edges2.push({j,base:el('line',{x1,y1,x2,y2},g),glow:el('line',{x1,y1,x2,y2,stroke:'#ff6f7d','stroke-linecap':'round',opacity:0},g)});
+  }
+  const mk=(k,[x,y],r,label)=>{
+    const c=el('circle',{cx:x,cy:y,r,fill:'#1a2030',stroke:'#3a445c','stroke-width':2});
+    const t=el('text',{x,y:y+5,'text-anchor':'middle','font-size':14,'font-family':'IBM Plex Mono,monospace',fill:'#eceef4'});
+    nodes[k]={c,t};
+    if(label){ const l=el('text',{x,y:y+r+18,'text-anchor':'middle','font-size':13,fill:'#a3abbc','font-family':'Atkinson Hyperlegible,sans-serif'}); l.textContent=label; }
+  };
+  mk('i0',POS.in[0],30,'pointy ears'); mk('i1',POS.in[1],30,'long snout');
+  POS.hid.forEach((p,j)=>mk('h'+j,p,24,''));
+  mk('o',POS.out[0],36,'cat?');
+  const cap=(x,t)=>{const e=el('text',{x,y:22,'text-anchor':'middle','font-size':12,fill:'#949cae','font-family':'IBM Plex Mono,monospace','letter-spacing':'1.5'});e.textContent=t;};
+  cap(90,'INPUT'); cap(320,'HIDDEN LAYER'); cap(540,'OUTPUT');
+}
+function edgeStyle(e,w){
+  e.base.setAttribute('stroke', w>=0?'#7ad7ff':'#ffb547');
+  e.base.setAttribute('stroke-width', Math.min(1+Math.abs(w)*2.6,11).toFixed(2));
+  e.base.setAttribute('opacity', (0.35+Math.min(Math.abs(w)/3,0.6)).toFixed(2));
+}
+function heat(v){ // activation 0..1 -> fill
+  const a=Math.round(30+v*200); return `rgb(${Math.round(26+v*218)},${Math.round(32+v*178)},${Math.round(48+v*74)})`;
+}
+function drawWeights(){
+  edges1.forEach(e=>edgeStyle(e,W1[e.j][e.i]));
+  edges2.forEach(e=>edgeStyle(e,W2[e.j]));
+}
+function setNode(k,v,txt){
+  nodes[k].c.setAttribute('fill', v==null?'#1a2030':heat(v));
+  nodes[k].t.textContent = txt ?? '';
+  nodes[k].t.setAttribute('fill', v!=null && v>0.6 ? '#0b0e14':'#eceef4');
+}
+function clearGlow(){ [...edges1,...edges2].forEach(e=>{e.glow.setAttribute('opacity',0);}); }
+function resetNodes(){ ['i0','i1','o',...POS.hid.map((_,j)=>'h'+j)].forEach(k=>setNode(k,null,'')); }
+
+// ---------- lesson state ----------
+let cur = 0, stage = 0, last = null, before = null;
+const pick = $('pick');
+ANIMALS.forEach((a,i)=>{
+  const b=document.createElement('button'); b.textContent=a.icon+' '+a.name; b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{cur=i; [...pick.children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i)); resetLesson();};
+  pick.appendChild(b);
+});
+function showAnimal(){
+  const a=ANIMALS[cur];
+  $('petIcon').textContent=a.icon; $('petName').textContent=a.name+' (really a '+(a.y?'cat':'dog')+')';
+  $('petFeat').textContent=`ear pointiness ${a.x[0].toFixed(2)} · snout length ${a.x[1].toFixed(2)}`;
+}
+function setStage(s){
+  stage=s;
+  ['s1','s2','s3','s4'].forEach((id,k)=>{
+    const b=$(id); b.removeAttribute('aria-current');
+    b.classList.toggle('done', k<s);
+    if(k===s) b.setAttribute('aria-current','step');
+  });
+}
+function resetLesson(){
+  showAnimal(); resetNodes(); clearGlow(); drawWeights(); setStage(0);
+  $('errFill').style.width='0'; $('errTxt').textContent='–';
+  $('explain').innerHTML='Press <b>1. Forward pass</b> to make the network guess.';
+}
+const sleep = ms => new Promise(r=>setTimeout(r, reduce?0:ms));
+let busy=false;
+async function step1(){
+  if(busy) return; busy=true; clearGlow();
+  const a=ANIMALS[cur]; last=forward(a.x);
+  setNode('i0',a.x[0],a.x[0].toFixed(2)); setNode('i1',a.x[1],a.x[1].toFixed(2));
+  await sleep(350);
+  last.h.forEach((v,j)=>setNode('h'+j,v,v.toFixed(2)));
+  await sleep(350);
+  setNode('o',last.o,Math.round(last.o*100)+'%');
+  const guess = last.o>=0.5 ? `cat, ${Math.round(last.o*100)}%` : `dog, ${Math.round((1-last.o)*100)}%`;
+  $('explain').innerHTML=`<b>Guess:</b> “${guess}.” Each hidden neuron added up its inputs times its weights, then squashed the total between 0 and 1 (brighter = more active). The output neuron did the same with the hidden layer. Next: <b>2. Loss</b>.`;
+  setStage(1); busy=false;
+}
+function step2(){
+  const a=ANIMALS[cur]; const L=lossOf(last.o,a.y);
+  const gap=Math.abs(a.y-last.o);
+  $('errFill').style.width=Math.min(gap*100,100)+'%'; $('errTxt').textContent=`gap ${Math.round(gap*100)} points · error ${L.toFixed(2)}`;
+  $('explain').innerHTML=`<b>Check:</b> the right answer is <b>${a.y?'cat (100%)':'dog (0% cat)'}</b>. The network said ${Math.round(last.o*100)}% cat, so it's off by ${Math.round(gap*100)} points. That gap, turned into one number (${L.toFixed(2)}), is the <b>loss</b>: what learning tries to shrink. Next: <b>3. Backpropagation</b>.`;
+  setStage(2);
+}
+async function step3(){
+  if(busy) return; busy=true;
+  const a=ANIMALS[cur]; before=grads(a.x,a.y);
+  const m2=Math.max(...before.gW2.map(Math.abs),1e-6), m1=Math.max(...before.gW1.flat().map(Math.abs),1e-6);
+  edges2.forEach(e=>{const g=Math.abs(before.gW2[e.j])/m2; e.glow.setAttribute('stroke-width',(2+g*12).toFixed(1)); e.glow.setAttribute('opacity',(0.15+g*0.75).toFixed(2));});
+  await sleep(500);
+  edges1.forEach(e=>{const g=Math.abs(before.gW1[e.j][e.i])/m1; e.glow.setAttribute('stroke-width',(2+g*12).toFixed(1)); e.glow.setAttribute('opacity',(0.15+g*0.75).toFixed(2));});
+  let top=0; before.gW2.forEach((g,j)=>{if(Math.abs(g)>Math.abs(before.gW2[top]))top=j;});
+  $('explain').innerHTML=`<b>Blame:</b> starting at the output and working backward, the network calculates how much each connection pushed the guess the wrong way. Thick red = more to blame. The connection from hidden neuron ${top+1} to the output gets the most blame this time. Blame passes back to earlier layers through the connections that carried the signal. Next: <b>4. Gradient descent</b>.`;
+  setStage(3); busy=false;
+}
+function step4(){
+  const a=ANIMALS[cur]; const lr=+$('lr').value;
+  const oldO=last.o, oldL=lossOf(oldO,a.y);
+  apply(before, lr); drawWeights(); clearGlow();
+  const nw=forward(a.x); const newL=lossOf(nw.o,a.y);
+  setNode('o',nw.o,Math.round(nw.o*100)+'%'); nw.h.forEach((v,j)=>setNode('h'+j,v,v.toFixed(2)));
+  const gap=Math.abs(a.y-nw.o);
+  $('errFill').style.width=Math.min(gap*100,100)+'%'; $('errTxt').textContent=`gap ${Math.round(gap*100)} points · error ${newL.toFixed(2)}`;
+  $('explain').innerHTML=`<b>Adjust:</b> every weight was nudged a little in the direction that shrinks the error (watch the lines change). Same animal, new guess: <b>${Math.round(oldO*100)}% → ${Math.round(nw.o*100)}% cat</b>. Error ${oldL.toFixed(2)} → ${newL.toFixed(2)}. One small step. Press <b>Same animal again</b> to repeat, or try another animal.`;
+  setStage(4);
+  refreshTrainUI(false);
+}
+// Any step can be pressed: earlier steps that haven't run yet run first, in order.
+const STEPS=[step1,step2,step3,step4];
+async function go(n){
+  if(busy) return;
+  if(n===0 || stage>=4){ await step1(); if(n===0) return; }
+  for(let k=stage;k<=n;k++){ await STEPS[k](); await sleep(250); }
+}
+['s1','s2','s3','s4'].forEach((id,k)=>$(id).onclick=()=>go(k));
+$('runAll').onclick=()=>go(3);
+$('again').onclick=resetLesson;
+$('newWeights').onclick=()=>{initWeights(); history.length=0; epochs=0; resetLesson(); refreshTrainUI(true);};
+
+// ---------- training ----------
+let epochs=0; const history=[];
+function avgLoss(){ return ANIMALS.reduce((s,a)=>s+lossOf(forward(a.x).o,a.y),0)/ANIMALS.length; }
+function accuracy(){ return ANIMALS.filter(a=>(forward(a.x).o>=0.5)===(a.y===1)).length; }
+function trainRound(lr){
+  const acc={gW2:Array(H).fill(0),gb2:0,gW1:Array.from({length:H},()=>[0,0]),gb1:Array(H).fill(0)};
+  ANIMALS.forEach(a=>{const g=grads(a.x,a.y);
+    for(let j=0;j<H;j++){acc.gW2[j]+=g.gW2[j];acc.gb1[j]+=g.gb1[j];acc.gW1[j][0]+=g.gW1[j][0];acc.gW1[j][1]+=g.gW1[j][1];}
+    acc.gb2+=g.gb2;});
+  const n=ANIMALS.length;
+  for(let j=0;j<H;j++){acc.gW2[j]/=n;acc.gb1[j]/=n;acc.gW1[j][0]/=n;acc.gW1[j][1]/=n;} acc.gb2/=n;
+  apply(acc,lr); epochs++; history.push(avgLoss());
+}
+const lossC=$('lossC'), lctx=lossC.getContext('2d');
+function drawLoss(){
+  const w=lossC.width,h=lossC.height; lctx.clearRect(0,0,w,h);
+  lctx.strokeStyle='#283044'; lctx.lineWidth=1;
+  for(let k=1;k<4;k++){lctx.beginPath();lctx.moveTo(40,k*h/4);lctx.lineTo(w-10,k*h/4);lctx.stroke();}
+  lctx.fillStyle='#949cae'; lctx.font='12px IBM Plex Mono, monospace';
+  lctx.fillText('error',6,16); lctx.fillText('training rounds →',w-150,h-8);
+  if(!history.length) return;
+  const mx=Math.max(...history,0.8);
+  lctx.strokeStyle='#ff6f7d'; lctx.lineWidth=2.5; lctx.beginPath();
+  history.forEach((v,k)=>{const x=40+(k/Math.max(history.length-1,1))*(w-55), y=h-24-(v/mx)*(h-44); k?lctx.lineTo(x,y):lctx.moveTo(x,y);});
+  lctx.stroke();
+}
+const mapC=$('mapC'), mctx=mapC.getContext('2d');
+function drawMap(){
+  const w=mapC.width,h=mapC.height, R=8;
+  for(let px=0;px<w;px+=R) for(let py=0;py<h;py+=R){
+    const x0=px/w, x1=1-py/h; const o=forward([x0,x1]).o;
+    const cat=[255,158,192], dog=[122,215,255], t=o;
+    mctx.fillStyle=`rgba(${Math.round(dog[0]+(cat[0]-dog[0])*t)},${Math.round(dog[1]+(cat[1]-dog[1])*t)},${Math.round(dog[2]+(cat[2]-dog[2])*t)},${(0.18+Math.abs(o-0.5)*0.9).toFixed(2)})`;
+    mctx.fillRect(px,py,R,R);
+  }
+  mctx.font='22px system-ui';
+  ANIMALS.forEach(a=>{const x=a.x[0]*w, y=(1-a.x[1])*h; mctx.fillText(a.icon,x-11,y+8);});
+  mctx.fillStyle='#eceef4'; mctx.font='12px IBM Plex Mono, monospace';
+  mctx.fillText('pointy ears →',w-120,h-8);
+  mctx.save(); mctx.translate(14,h-10); mctx.rotate(-Math.PI/2); mctx.fillText('long snout →',0,0); mctx.restore();
+}
+function refreshTrainUI(redrawLesson){
+  $('epochs').textContent=epochs; $('avgLoss').textContent=avgLoss().toFixed(2);
+  $('acc').textContent=accuracy()+'/8';
+  $('mapTxt').textContent=`Right now it gets ${accuracy()} of the 8 animals right.`;
+  drawLoss(); drawMap(); if(redrawLesson) drawWeights();
+}
+$('lr').oninput=e=>{$('lrv').textContent=(+e.target.value).toFixed(2);};
+$('t1').onclick=()=>{trainRound(+$('lr').value); refreshTrainUI(true); resetLesson();};
+let running=false;
+$('t100').onclick=async()=>{
+  if(running) return; running=true;
+  const lr=+$('lr').value, total=200, batch=reduce?200:4;
+  for(let k=0;k<total;k+=batch){ for(let b=0;b<batch;b++) trainRound(lr); refreshTrainUI(true); await new Promise(r=>requestAnimationFrame(r)); }
+  resetLesson(); running=false;
+};
+$('treset').onclick=()=>{initWeights(); history.length=0; epochs=0; resetLesson(); refreshTrainUI(true);};
+
+// ---------- hill in fog ----------
+const hillC=$('hillC'), hctx=hillC.getContext('2d');
+const f = w => 0.08*(w-1.5)**2 + 0.45*Math.sin(1.3*w) + 1.2;   // a bumpy error curve
+const df = w => 0.16*(w-1.5) + 0.585*Math.cos(1.3*w);
+const WMIN=-6, WMAX=8;
+let hw = -4.5, fog = true, trail=[hw], hrun=false;
+function hx(w){return (w-WMIN)/(WMAX-WMIN)*hillC.width;}
+function hy(v){return hillC.height-20-(v-0)/(5.5)*(hillC.height-40);}
+function drawHill(){
+  const W=hillC.width,Hh=hillC.height; hctx.clearRect(0,0,W,Hh);
+  hctx.beginPath(); for(let px=0;px<=W;px+=3){const w=WMIN+px/W*(WMAX-WMIN); const y=hy(f(w)); px?hctx.lineTo(px,y):hctx.moveTo(px,y);}
+  hctx.lineTo(W,Hh); hctx.lineTo(0,Hh); hctx.closePath();
+  const gr=hctx.createLinearGradient(0,0,0,Hh); gr.addColorStop(0,'#3b4a6b'); gr.addColorStop(1,'#151b29'); hctx.fillStyle=gr; hctx.fill();
+  hctx.strokeStyle='#9d8cff'; hctx.lineWidth=2.5; hctx.stroke();
+  hctx.fillStyle='#f4d27a'; trail.forEach(w=>{hctx.beginPath();hctx.arc(hx(w),hy(f(w))-4,3,0,7);hctx.fill();});
+  const x=hx(hw), y=hy(f(hw));
+  if(fog){
+    const g=hctx.createRadialGradient(x,y,40,x,y,170); g.addColorStop(0,'rgba(11,14,20,0)'); g.addColorStop(1,'rgba(11,14,20,0.97)');
+    hctx.fillStyle=g; hctx.fillRect(0,0,W,Hh);
+  }
+  // slope arrow
+  const s=df(hw), dir=s>0?-1:1, ax=x+dir*Math.min(28+Math.abs(s)*30,70);
+  hctx.strokeStyle='#5fe0a3'; hctx.lineWidth=3; hctx.beginPath(); hctx.moveTo(x,y-26); hctx.lineTo(ax,y-26); hctx.stroke();
+  hctx.beginPath(); hctx.moveTo(ax,y-26); hctx.lineTo(ax-dir*9,y-32); hctx.lineTo(ax-dir*9,y-20); hctx.closePath(); hctx.fillStyle='#5fe0a3'; hctx.fill();
+  hctx.font='30px system-ui'; hctx.fillText('🧍',x-13,y-2);
+  hctx.fillStyle='#949cae'; hctx.font='13px IBM Plex Mono, monospace'; hctx.fillText('↑ error',8,18); hctx.fillText('weight →',W-80,Hh-6);
+  $('hillTxt').textContent=`Error here: ${f(hw).toFixed(2)}. The slope underfoot points ${s>0?'uphill to the right, so step left':'uphill to the left, so step right'}.${Math.abs(s)<0.02?' It feels flat: the hiker has stopped. Is it the lowest valley? Lift the fog and see.':''}`;
+}
+function hstep(){ const lr=+$('hlr').value; hw=Math.max(WMIN+0.1,Math.min(WMAX-0.1,hw-lr*df(hw)*3)); trail.push(hw); if(trail.length>60) trail.shift(); drawHill(); }
+$('hStep').onclick=hstep;
+$('hRun').onclick=async()=>{ if(hrun) return; hrun=true; for(let k=0;k<40;k++){hstep(); await sleep(90);} hrun=false; };
+$('hDrop').onclick=()=>{ hw=WMIN+0.5+Math.random()*(WMAX-WMIN-1); trail=[hw]; drawHill(); };
+$('hFog').onclick=e=>{ fog=!fog; e.currentTarget.textContent=fog?'Lift the fog':'Bring back the fog'; e.currentTarget.setAttribute('aria-pressed',fog); drawHill(); };
+$('hlr').oninput=e=>{$('hlrv').textContent=(+e.target.value).toFixed(2);};
+
+// ---------- go ----------
+initWeights(); buildSVG(); resetLesson(); refreshTrainUI(true); drawHill();
+})();
+</script>
+</body></html>
