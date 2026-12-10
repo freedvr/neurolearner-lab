@@ -81,6 +81,21 @@ label.sl input{flex:1}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
 footer{margin-top:44px;color:var(--faint);font-size:12.5px}
+.legend .bt{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:5px;color:var(--fg)}
+.hm-head{margin:16px 0 4px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.hmaps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.hmaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hmap{border:1px solid var(--line);border-radius:10px;background:var(--raise);padding:8px}
+.hmap b{font-family:var(--f-mono);font-size:12px}
+.hmap canvas{border-radius:6px;margin:4px 0;aspect-ratio:3/2;height:auto}
+.hmap p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.35}
+.warn{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,111,125,.1);border:1px solid rgba(255,111,125,.4);font-size:14px}
+.changes{margin:6px 0 0;padding-left:18px;font-size:14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.gloss .card{padding:14px 16px}
+.gloss h3{font-family:var(--f-display);font-size:17px;margin:0 0 4px}
+.gloss h3 small{font-family:var(--f-mono);font-size:11px;color:var(--faint);font-weight:500;letter-spacing:.06em;margin-left:6px}
+.gloss p{margin:0;color:var(--muted);font-size:14.5px}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 </style>
 </head>
@@ -109,15 +124,19 @@ footer{margin-top:44px;color:var(--faint);font-size:12.5px}
         <div class="legend">
           <span><i style="background:var(--pos)"></i>positive weight</span>
           <span><i style="background:var(--neg)"></i>negative weight</span>
-          <span><i style="background:var(--err)"></i>blame (backprop)</span>
+          <span><i style="background:var(--err)"></i>blame: how much a line caused the miss</span>
+          <span><span class="bt">bias</span>each neuron’s built-in lean</span>
           <span>line thickness = strength</span>
         </div>
+        <div class="hm-head">What each hidden neuron has learned to spot</div>
+        <div class="hmaps" id="hmaps"></div>
+        <p class="mini" style="margin:6px 0 0">Each little map is every possible animal (ears across, snout up). Bright = that neuron fires. Nobody assigned these jobs: they start random and take shape as the network learns.</p>
       </div>
       <div class="card">
         <div class="steps" role="group" aria-label="The four steps of learning">
           <button class="step" id="s1" style="--sc:#7ad7ff"><span class="n">1</span><div><b>Forward pass (guess)</b><span>Inputs flow through the layers and a guess comes out</span></div></button>
           <button class="step" id="s2" style="--sc:#ff6f7d"><span class="n">2</span><div><b>Loss (check)</b><span>Compare the guess to the right answer. The gap is the error</span></div></button>
-          <button class="step" id="s3" style="--sc:#ff9f1c"><span class="n">3</span><div><b>Backpropagation (blame)</b><span>Work backward: how much did each connection cause the error?</span></div></button>
+          <button class="step" id="s3" style="--sc:#ff9f1c"><span class="n">3</span><div><b>Backpropagation (blame)</b><span>Work backward: which connections caused the miss, and which way should each one move?</span></div></button>
           <button class="step" id="s4" style="--sc:#5fe0a3"><span class="n">4</span><div><b>Gradient descent (adjust)</b><span>Nudge every weight a tiny bit to shrink the error</span></div></button>
         </div>
         <div class="meter" aria-hidden="true">
@@ -131,6 +150,20 @@ footer{margin-top:44px;color:var(--faint);font-size:12.5px}
           <button class="btn" id="newWeights">New random weights</button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section aria-labelledby="glossT">
+    <h2 id="glossT">What the numbers mean</h2>
+    <div class="gloss">
+      <div class="card"><h3>Activation <small>number in a circle</small></h3><p>How strongly a neuron is firing, from 0 (silent) to 1 (all out). <b>0.50 means “no opinion”</b>: its inputs cancel out.</p></div>
+      <div class="card"><h3>Weight <small>a line</small></h3><p>How strongly one neuron affects the next. <span style="color:var(--pos)">Blue</span> pushes it up (excites), <span style="color:var(--neg)">orange</span> pushes it down (inhibits). Like a synapse.</p></div>
+      <div class="card"><h3>Bias <small>tag under a neuron</small></h3><p>The neuron’s built-in lean before any input arrives. A positive bias makes it fire easily; a negative one makes it hard to fire. The output’s bias is its default answer: lean cat or lean dog.</p></div>
+      <div class="card"><h3>Output <small>the big circle</small></h3><p>The network’s confidence that the animal is a cat. It isn’t an average of the hidden layer: each hidden value is multiplied by its line’s weight, they’re added up with the bias, and the total is squashed into a percentage.</p></div>
+      <div class="card"><h3>Gap and loss <small>step 2</small></h3><p><b>Gap</b> = how far off the guess was, in points. <b>Loss</b> = that gap turned into a penalty score. It grows fast when the network is confidently wrong, so big mistakes get fixed first.</p></div>
+      <div class="card"><h3>Blame <small>step 3 · the gradient</small></h3><p>Not <i>how wrong</i> the network was (that’s the loss). Blame is <i>who’s responsible</i>: for each line and bias, “if I turned this knob up a little, would the error go up or down, and by how much?” Lines from busy neurons carry more signal, so they get more blame.</p></div>
+      <div class="card"><h3>Learning rate <small>slider below</small></h3><p>How big each nudge is in step 4. Too small and learning crawls; too big and it overshoots.</p></div>
     </div>
   </section>
 
@@ -267,6 +300,10 @@ function buildSVG(){
   mk('i0',POS.in[0],30,'pointy ears'); mk('i1',POS.in[1],30,'long snout');
   POS.hid.forEach((p,j)=>mk('h'+j,p,24,''));
   mk('o',POS.out[0],36,'cat?');
+  // bias tags: hidden neurons below each circle, output above it
+  const tag=(k,x,y)=>{ const t=el('text',{x,y,'text-anchor':'middle','font-size':11.5,'font-family':'IBM Plex Mono,monospace'}); nodes[k].bt=t; };
+  POS.hid.forEach(([x,y],j)=>tag('h'+j,x,y+24+14));
+  tag('o',POS.out[0][0],POS.out[0][1]-36-10);
   const cap=(x,t)=>{const e=el('text',{x,y:22,'text-anchor':'middle','font-size':12,fill:'#949cae','font-family':'IBM Plex Mono,monospace','letter-spacing':'1.5'});e.textContent=t;};
   cap(90,'INPUT'); cap(320,'HIDDEN LAYER'); cap(540,'OUTPUT');
 }
@@ -278,9 +315,39 @@ function edgeStyle(e,w){
 function heat(v){ // activation 0..1 -> fill
   const a=Math.round(30+v*200); return `rgb(${Math.round(26+v*218)},${Math.round(32+v*178)},${Math.round(48+v*74)})`;
 }
+const fmt = v => (v>=0?'+':'−')+Math.abs(v).toFixed(2);
 function drawWeights(){
   edges1.forEach(e=>edgeStyle(e,W1[e.j][e.i]));
   edges2.forEach(e=>edgeStyle(e,W2[e.j]));
+  for(let j=0;j<H;j++){ const t=nodes['h'+j].bt; t.textContent=`H${j+1} · bias ${fmt(b1[j])}`; t.setAttribute('fill', b1[j]>=0?'#7ad7ff':'#ffb547'); }
+  const ob=nodes.o.bt; ob.textContent=`bias ${fmt(b2)} (${Math.abs(b2)<0.05?'no lean':b2>0?'leans cat':'leans dog'})`; ob.setAttribute('fill', b2>=0?'#7ad7ff':'#ffb547');
+  drawHmaps();
+}
+// ---------- what each hidden neuron detects ----------
+const hmaps=$('hmaps'), hcv=[];
+for(let j=0;j<H;j++){
+  const d=document.createElement('div'); d.className='hmap';
+  d.innerHTML=`<b>H${j+1}</b><canvas width="90" height="60" aria-hidden="true"></canvas><p></p>`;
+  hmaps.appendChild(d); hcv.push({c:d.querySelector('canvas'),p:d.querySelector('p')});
+}
+function describe(j){
+  const we=W1[j][0], ws=W1[j][1], parts=[];
+  if(Math.abs(we)>=0.35) parts.push(we>0?'pointy ears':'rounded ears');
+  if(Math.abs(ws)>=0.35) parts.push(ws>0?'long snout':'short snout');
+  const spot = parts.length ? 'Fires for '+parts.join(' + ')+'.' : 'Not picky yet (weak lines in).';
+  const v=W2[j], vote = Math.abs(v)<0.3 ? 'The output mostly ignores it.' : `Its vote counts toward <b style="color:${v>0?'#ff9ec0':'#7ad7ff'}">${v>0?'cat':'dog'}</b>.`;
+  return spot+' '+vote;
+}
+function drawHmaps(){
+  hcv.forEach(({c,p},j)=>{
+    const x=c.getContext('2d'), w=c.width, h=c.height, R=5;
+    for(let px=0;px<w;px+=R) for(let py=0;py<h;py+=R){
+      const v=sig(W1[j][0]*(px/w)+W1[j][1]*(1-py/h)+b1[j]);
+      x.fillStyle=heat(v); x.fillRect(px,py,R,R);
+    }
+    x.font='11px system-ui'; ANIMALS.forEach(a=>x.fillText(a.icon,a.x[0]*w-6,(1-a.x[1])*h+5));
+    p.innerHTML=describe(j);
+  });
 }
 function setNode(k,v,txt){
   nodes[k].c.setAttribute('fill', v==null?'#1a2030':heat(v));
@@ -291,7 +358,7 @@ function clearGlow(){ [...edges1,...edges2].forEach(e=>{e.glow.setAttribute('opa
 function resetNodes(){ ['i0','i1','o',...POS.hid.map((_,j)=>'h'+j)].forEach(k=>setNode(k,null,'')); }
 
 // ---------- lesson state ----------
-let cur = 0, stage = 0, last = null, before = null;
+let cur = 0, stage = 0, last = null, before = null, sameCount = {who:-1,n:0};
 const pick = $('pick');
 ANIMALS.forEach((a,i)=>{
   const b=document.createElement('button'); b.textContent=a.icon+' '+a.name; b.setAttribute('aria-pressed',i===0);
@@ -334,7 +401,7 @@ function step2(){
   const a=ANIMALS[cur]; const L=lossOf(last.o,a.y);
   const gap=Math.abs(a.y-last.o);
   $('errFill').style.width=Math.min(gap*100,100)+'%'; $('errTxt').textContent=`gap ${Math.round(gap*100)} points · error ${L.toFixed(2)}`;
-  $('explain').innerHTML=`<b>Check:</b> the right answer is <b>${a.y?'cat (100%)':'dog (0% cat)'}</b>. The network said ${Math.round(last.o*100)}% cat, so it's off by ${Math.round(gap*100)} points. That gap, turned into one number (${L.toFixed(2)}), is the <b>loss</b>: what learning tries to shrink. Next: <b>3. Backpropagation</b>.`;
+  $('explain').innerHTML=`<b>Check:</b> the right answer is <b>${a.y?'cat (100% cat)':'dog (0% cat)'}</b>. The network said ${Math.round(last.o*100)}% cat, so it's off by <b>${Math.round(gap*100)} points</b> (the gap). The <b>loss</b> turns that gap into one penalty score: <b>${L.toFixed(2)}</b>. It grows fast when the network is confidently wrong. Learning means making this number smaller. Next: <b>3. Backpropagation</b>.`;
   setStage(2);
 }
 async function step3(){
@@ -344,19 +411,39 @@ async function step3(){
   edges2.forEach(e=>{const g=Math.abs(before.gW2[e.j])/m2; e.glow.setAttribute('stroke-width',(2+g*12).toFixed(1)); e.glow.setAttribute('opacity',(0.15+g*0.75).toFixed(2));});
   await sleep(500);
   edges1.forEach(e=>{const g=Math.abs(before.gW1[e.j][e.i])/m1; e.glow.setAttribute('stroke-width',(2+g*12).toFixed(1)); e.glow.setAttribute('opacity',(0.15+g*0.75).toFixed(2));});
-  let top=0; before.gW2.forEach((g,j)=>{if(Math.abs(g)>Math.abs(before.gW2[top]))top=j;});
-  $('explain').innerHTML=`<b>Blame:</b> starting at the output and working backward, the network calculates how much each connection pushed the guess the wrong way. Thick red = more to blame. The connection from hidden neuron ${top+1} to the output gets the most blame this time. Blame passes back to earlier layers through the connections that carried the signal. Next: <b>4. Gradient descent</b>.`;
+  // plain-language blame: rank every knob (weights and biases) by how much it matters
+  const knobs=[];
+  before.gW2.forEach((g,j)=>knobs.push({n:`line H${j+1} → output`,g}));
+  knobs.push({n:'output bias',g:before.gb2});
+  before.gW1.forEach((r,j)=>{knobs.push({n:`line ears → H${j+1}`,g:r[0]});knobs.push({n:`line snout → H${j+1}`,g:r[1]});});
+  before.gb1.forEach((g,j)=>knobs.push({n:`H${j+1} bias`,g}));
+  knobs.sort((p,q)=>Math.abs(q.g)-Math.abs(p.g));
+  const wantCat = a.y===1;
+  const li = knobs.slice(0,3).map(k=>`<li><b>${k.n}</b>: should ${k.g<0?'go up':'go down'}</li>`).join('');
+  $('explain').innerHTML=`<b>Blame</b> isn't how wrong the guess was (that was step 2). It's <i>who's responsible</i>. The guess should have been ${wantCat?'more cat':'more dog'}, so the network works backward from the output and asks each knob: “if you changed a little, how much would the error shrink?” Thick red = more responsible. Lines from busy neurons carried more of the signal, so they get more blame. Most responsible right now:<ul class="changes">${li}</ul>Next: <b>4. Gradient descent</b>.`;
   setStage(3); busy=false;
 }
 function step4(){
   const a=ANIMALS[cur]; const lr=+$('lr').value;
   const oldO=last.o, oldL=lossOf(oldO,a.y);
+  const snap=()=>[...W2.map((v,j)=>({n:`line H${j+1} → output`,v})),{n:'output bias',v:b2},...b1.map((v,j)=>({n:`H${j+1} bias`,v})),...W1.flatMap((r,j)=>[{n:`line ears → H${j+1}`,v:r[0]},{n:`line snout → H${j+1}`,v:r[1]}])];
+  const pre=snap();
   apply(before, lr); drawWeights(); clearGlow();
+  const post=snap();
+  const moved=pre.map((p,k)=>({n:p.n,a:p.v,b:post[k].v,d:post[k].v-p.v})).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).slice(0,3);
   const nw=forward(a.x); const newL=lossOf(nw.o,a.y);
   setNode('o',nw.o,Math.round(nw.o*100)+'%'); nw.h.forEach((v,j)=>setNode('h'+j,v,v.toFixed(2)));
   const gap=Math.abs(a.y-nw.o);
   $('errFill').style.width=Math.min(gap*100,100)+'%'; $('errTxt').textContent=`gap ${Math.round(gap*100)} points · error ${newL.toFixed(2)}`;
-  $('explain').innerHTML=`<b>Adjust:</b> every weight was nudged a little in the direction that shrinks the error (watch the lines change). Same animal, new guess: <b>${Math.round(oldO*100)}% → ${Math.round(nw.o*100)}% cat</b>. Error ${oldL.toFixed(2)} → ${newL.toFixed(2)}. One small step. Press <b>Same animal again</b> to repeat, or try another animal.`;
+  sameCount = (sameCount.who===cur) ? {who:cur,n:sameCount.n+1} : {who:cur,n:1};
+  let warn='';
+  if(sameCount.n>=3){
+    const opp = ANIMALS.find(o=>o.y!==a.y && o.name==='Pug') || ANIMALS.find(o=>o.y!==a.y);
+    const oo = forward(opp.x).o;
+    warn=`<div class="warn"><b>Careful:</b> you've trained on only the ${a.name} ${sameCount.n} times. The easiest fix is to tilt the output's bias toward “${a.y?'cat':'dog'}”, so it's starting to learn “just say ${a.y?'cat':'dog'}.” Right now it calls the <b>${opp.name}</b> (really a ${opp.y?'cat':'dog'}) <b>${Math.round(oo*100)}% cat</b>. Try it, then use the training section below, which learns from all 8 animals at once.</div>`;
+  }
+  const li = moved.map(m=>`<li>${m.n}: ${fmt(m.a)} → ${fmt(m.b)}</li>`).join('');
+  $('explain').innerHTML=`<b>Adjust:</b> every knob moved a tiny bit in the direction blame pointed (watch the lines and bias tags change). Biggest moves:<ul class="changes">${li}</ul>Same animal, new guess: <b>${Math.round(oldO*100)}% → ${Math.round(nw.o*100)}% cat</b>. Error ${oldL.toFixed(2)} → ${newL.toFixed(2)}. Press <b>Same animal again</b> to repeat, or try another animal.${warn}`;
   setStage(4);
   refreshTrainUI(false);
 }
@@ -370,7 +457,7 @@ async function go(n){
 ['s1','s2','s3','s4'].forEach((id,k)=>$(id).onclick=()=>go(k));
 $('runAll').onclick=()=>go(3);
 $('again').onclick=resetLesson;
-$('newWeights').onclick=()=>{initWeights(); history.length=0; epochs=0; resetLesson(); refreshTrainUI(true);};
+$('newWeights').onclick=()=>{initWeights(); sameCount={who:-1,n:0}; history.length=0; epochs=0; resetLesson(); refreshTrainUI(true);};
 
 // ---------- training ----------
 let epochs=0; const history=[];
